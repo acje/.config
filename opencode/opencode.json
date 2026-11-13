@@ -155,7 +155,7 @@
     "linus": {
       "system": "{file:./agents/linus.md}",
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro#high"
+      "model": "opencode-go/deepseek-v4.1-flash#high"
     },
     "hamilton": {
       "system": "{file:./agents/hamilton.md}",
