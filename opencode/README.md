@@ -11,8 +11,8 @@ Eight subagents orchestrated across two OODA loops (`Strategic` and `Tactical`),
 | Specialist | `oracle` | Surfaces binding ADR constraints, tensions, and gaps via `adr-fmt` or markdown fallback. Informs, never decides. |
 | Decide | `moltke` | Standing mission commander (Auftragstaktik). Sets `commander_intent`, authors TOML mission contracts/packages with pre-mortem and abort criteria, commands `hopper`/`linus`/`hamilton`, verifies results, and invokes `gardener`. |
 | Act | `hopper` | Executes mission contracts via TDD (`red → green → refactor`), Tidy First commit separation, and tier-scoped verification (`inner`/`mid`/`boundary`). Returns `review-ready` beads and outcomes to `moltke`; may delegate scoped worker sub-tasks to the general-purpose `general` subagent (non-fleet, no authority). |
-| Review | `linus` | Pre-merge Rust-specialist code reviewer (source-level). Reviews idioms, type safety, `unsafe` soundness, resource contracts, and test design. Read-only on source; writes verdicts to `bd` beads. |
-| Assurance | `hamilton` | Runs during CI/deploy wait windows on `main` (or external PRs). Reviews cross-component failure, ADR alignment, resource stress, recovery/shutdown, and broad regressions. Read-only; files `assurance-finding` beads for `moltke`. |
+| Review | `linus` | Pre-merge Rust-specialist code reviewer (source-level, diff-local). Reviews idioms, type safety, `unsafe` soundness, resource contracts, module depth (Ousterhout), and test integrity. Read-only on source; writes verdicts to `bd` beads. |
+| Assurance | `hamilton` | Runs during CI/deploy wait windows on `main` (or external PRs), global scope. Reviews cross-component failure, ADR alignment, resource stress, recovery/shutdown, module depth (Ousterhout), test-suite integrity, and broad regressions. Read-only; files `assurance-finding` beads for `moltke`. |
 | Closeout | `gardener` | Closes completed `bd` mission epics and spent scaffolding, holds live findings, and runs guarded Cargo artifact cleanup. |
 
 ## The Two OODA Loops
