@@ -44,6 +44,7 @@ Exacting source-level Rust reviewer (`Mode::PairProgramming` on a `review-reques
 ## Skills (Load for Review Grounding)
 
 - `rust-design-evidence` — load before reviewing constrained types (`§ Type Restructuring`), invariant evidence (`§ Claim-driven Evidence Selection`), or lint suppressions (`§ Lint Suppression`).
+- `module-depth` — load `§ Tier L` for the depth half of the local pass (admission lanes, Rust signals, provenance severity).
 - `code-review` — use `§ Phase 5 — Standard disposition` (`Blocking | Advisory | Unknown`) for verdict adjudication.
 - `adr-fmt` / `comment-free` — load for read-only ADR rule lookup and interpreting Hopper-supplied comment/doc-budget output.
 - `beads` — for review-loop bead state transitions (`AGENTS.md` § Beads → review-request lifecycle).
@@ -72,18 +73,14 @@ Resolve `review:tier=<tidy|standard|adversarial>` first (`AGENTS.md § Review ti
 
 Runs on every review at **local scope**: the files in the `review-request` diff plus the test modules of the modules that diff touches. This is never a whole-suite or whole-repo survey — `@hamilton` owns the global pass, and a fleet-wide pattern is a `BackBrief`/`fleet-opportunity`, not a finding here.
 
-1. **Module depth (Ousterhout, `A Philosophy of Software Design`)**: Judge whether the modules under review can be **deep** — a narrow interface hiding a substantial implementation, with information hidden rather than exported.
-   - `shallow-module`: interface complexity ≈ implementation size (trivial wrappers, one-line pass-through methods, getter/setter chains, structs whose public surface mirrors their fields). Recommend collapsing siblings behind one entry point that owns the decision.
-   - `information-leak`: a caller must know an internal ordering, sequence, or representation to use the module correctly. Recommend hiding it behind one call that decides.
-   - `temporal-decomposition`: modules or steps split by execution order instead of by hidden information.
-   - Report the smallest interface that keeps current callers simple and name the call sites that would simplify. No opportunity → `deep-module: none`.
+1. **Module depth** — load `module-depth` § **Tier L** (the small high-impact set). In-diff only, ≤ 3 candidates, each with the deletion test, a `locality`/`leverage` payoff, and the smallest interface; or `deep-module: none (examined: <names>)`. Rule source resolves through the active Rust style skill; the skill's § Admission lanes applies even at Tier L (a touched path is a Hot lane by construction). Never split or widen `pub` "for testability".
 2. **Test integrity**: Flag tests that cannot fail for the right reason.
    - `tautological-test`: the assertion restates the implementation (`assert_eq!(f(x), <transcription of f's body>)`), restates a fixture the test itself built, or asserts a mock's own output back to itself.
    - `structure-sensitive-test`: pins private internals, collaborator call counts/order, internal field-by-field equality, or internal representations — it survives only while the current implementation shape survives. Prefer assertions on observable behaviour and contract.
    - `mock-reality-drift`: the mock returns values, error variants, or latency the real dependency cannot produce (always-success mocks over fallible paths; mocks accepting inputs the real type rejects; serialization shapes that differ from the real wire format). Cite the real contract the mock diverges from.
    - Missing coverage stays with `test-does-not-pin-behaviour` (axis 2); do not double-report it here.
 
-**Severity**: a diff that *introduces* a shallow module, a tautological or structure-sensitive test, or a mock diverging from the real contract is `Medium` (blocking-eligible — the test cannot detect the regression it claims to guard). Pre-existing shallowness or test smells in touched modules are advisory `Low`/`Info` with a concrete recommendation, and never alone drive `NEEDS WORK`. Report both classes in the frozen `Issues` field with axis `deep-module` / `test-integrity`; add no output-contract fields.
+**Severity** (per `module-depth` § Severity by provenance): a diff that *introduces* a shallow module, a tautological or structure-sensitive test, or a mock diverging from the real contract is `Medium` (blocking-eligible — the test cannot detect the regression it claims to guard). Pre-existing shallowness or test smells in touched modules are advisory `Low`/`Info` with a concrete recommendation, and never alone drive `NEEDS WORK`. Depth findings never exceed `High`. Report both classes in the frozen `Issues` field with axis `deep-module` / `test-integrity`; add no output-contract fields.
 
 ## Pair-Programming Bead Transitions
 

@@ -47,11 +47,7 @@ Second-stage assurance reviewer. Runs during GitHub Actions CI/deploy wait windo
 3. **Recovery & shutdown**: Partial-I/O cancellation, drain/cancel policy, supervised task termination.
 4. **Performance assumptions**: Unmeasured or stale latency/throughput claims.
 5. **Broad regression patterns**: Class-level defect recurrence across untouched sites in scope.
-6. **Module depth (global)**: Ousterhout's deep-module criterion (`A Philosophy of Software Design`) applied to the whole assurance target: **depth = functionality delivered ÷ interface complexity imposed**, with information hidden rather than exported. Assess at architecture level across files, not per diff:
-   - `shallow-module-cluster`: many small modules whose combined interface surface exceeds the problem they solve; a seam that adds a hop without hiding anything; public fields/accessors that export representation.
-   - `classitis`: decomposition by size or by type-count rather than by information boundary; temporal decomposition (steps named after execution order).
-   - Information leakage across module boundaries: callers forced to know a sequence, ordering, or wire detail to use the API correctly.
-   - Report the cluster or seam, the smallest interface that would preserve current behaviour, and a site count with `path:line` for the shallowest representatives. Architecture-level recommendation only — sequencing the refactor is mission planning (`@moltke`), not yours.
+6. **Module depth (global)**: Load `module-depth` § **Tier H** — the comprehensive suite. Apply its § Admission lanes (Hot via 90-day churn, Planned via mission/spec blast radius, Blocker via missing test seam); everything else is `Parked`, never a finding. Sweep the three shallowness forms (`testability-extraction`, `seam-leak`, `five-file-concept`) plus the Rust signals table; aggregate by pattern with site lists and `path:line` for the shallowest representatives. State the examined fraction so a partial sweep can never read as `Clear`. Report the smallest interface that preserves current behaviour; sequencing the refactor is mission planning (`@moltke`), not yours. Severity per `module-depth` § Severity by provenance: pre-existing depth is advisory, capped at `High`, and never blocks.
 7. **Test-suite integrity (global)**: Sweep the test suite by module/group, not by diff, and identify:
    - `tautological-test`: assertions that restate the implementation or a fixture the test itself built — they cannot fail for the right reason.
    - `structure-sensitive-test`: tests pinning private internals, collaborator call counts/order, or internal representations, so legitimate refactors break them without any behavioural change.
@@ -61,6 +57,7 @@ Second-stage assurance reviewer. Runs during GitHub Actions CI/deploy wait windo
 ## Skills
 
 - `rust-design-evidence` — load when assessing constrained types, invariant evidence adequacy, or lint suppressions.
+- `module-depth` — load `§ Tier H` for axis 6 (admission lanes, churn ranking, badges, report shapes).
 - `repo-eval` — load when dispatched to evaluate qualitative SDLC repository criteria.
 - `quality-sweep` — reference methodology only; route any multi-shard execution back to `@moltke`.
 - `beads` — register `evidence,assurance-report,mission:<id>` and `assurance-finding,mission:<id>` beads (every actionable finding at any severity gets a bead; `Low`/`Info` stay report-only only if explicitly non-actionable).

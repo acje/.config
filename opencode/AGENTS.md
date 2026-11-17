@@ -57,6 +57,8 @@ Anchor names below are cited verbatim by `agents/linus.md`, `agents/hamilton.md`
 
 All five operate via the profile skill selected in the table above.
 
+**Module depth (hunting/adjudication)**: skill `module-depth` — Tier L is the small high-impact diff-local set for `@linus`, Tier H the comprehensive churn-ranked suite for `@hamilton`. It adjudicates *what to look at and how much it matters*; the module-boundary rules above stay owned by the profile style skill and are cited, never restated.
+
 ## Autonomy — Act, Don't Ask
 
 Default is autonomous progress. Only stop to ask the user when risk is **medium or higher** (`blast_radius × irreversibility × probability_of_wrong_guess`):
