@@ -136,51 +136,51 @@
   "agents": {
     "build": {
       "system": "{file:./prompts/build.md}",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "plan": {
       "system": "{file:./prompts/plan.md}",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "moltke": {
       "system": "{file:./agents/moltke.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "feynman": {
       "system": "{file:./agents/feynman.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "linus": {
       "system": "{file:./agents/linus.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash#high"
+      "model": "dramallama/Drama-Auto"
     },
     "hamilton": {
       "system": "{file:./agents/hamilton.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "hopper": {
       "system": "{file:./agents/hopper.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "copernicus": {
       "system": "{file:./agents/copernicus.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "oracle": {
       "system": "{file:./agents/oracle.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     },
     "gardener": {
       "system": "{file:./agents/gardener.md}",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "dramallama/Drama-Auto"
     }
   }
 }
