@@ -361,4 +361,4 @@ Report: .ooda/review-<timestamp>.md
   the row `SKIPPED` with a one-line reason.
 - Focus on the actual diff. Pre-existing issues are fair game only if
   Critical or directly tangled with the change.
-- Review learning loop — when a review-rejection exposes a recurring pattern not covered by the repo's deny set or style, register it via `review-learning-loop` (`.ooda/tmp/<mission_id>/learning.md` + a `learning,review-driven-lint` `bd` bead), and for Rust in a no-async Alox service use `alox-review` as the conformance checkoff.
+- Review learning loop — when a review-rejection exposes a recurring pattern not covered by the repo's deny set or style, register it via `review-learning-loop` (`.ooda/tmp/<mission_id>/learning.md` + a `learning,review-driven-lint` `bd` bead; it later aggregates into `sf-sdlc/docs/learnings/`), and for Rust in a no-async Alox service use `alox-review` as the conformance checkoff.

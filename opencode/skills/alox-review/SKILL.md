@@ -63,7 +63,8 @@ commentary.
 When a review-rejection exposes a recurring defect pattern that is **not** already
 covered by the deny set or the style body, record it as a candidate learning:
 in-session `.ooda/tmp/<mission_id>/learning.md` plus a durable
-`learning,review-driven-lint` `bd` bead (see `review-learning-loop`). The
+`learning,review-driven-lint` `bd` bead; it later aggregates into
+`sf-sdlc/docs/learnings/` (see `review-learning-loop`). The
 reviewer is a **source** of candidate rules, never a changer of lint levels.
 
 ## Cross-references

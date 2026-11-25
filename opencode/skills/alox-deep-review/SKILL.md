@@ -95,7 +95,8 @@ judgement, not a green/red toggle.
 
 For system-scope recurring patterns that suggest a durable rule, emit a candidate
 learning via `.ooda/tmp/<mission_id>/learning.md` plus a
-`learning,review-driven-lint` `bd` bead (see `review-learning-loop`), in addition
+`learning,review-driven-lint` `bd` bead; it later aggregates into
+`sf-sdlc/docs/learnings/` (see `review-learning-loop`), in addition
 to any `assurance-finding` bead.
 
 ## Classification frame
