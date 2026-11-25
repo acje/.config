@@ -72,6 +72,7 @@ Skills own coding, testing, and tool mechanics; load the matching skill before a
 - `git-workflow-and-versioning` — load before any `git add`/`commit` or commit message construction (enforces SCAR linear single-parent commits and `tidy:` separation).
 - `rust-design-evidence` — load `§ Type Restructuring` (make illegal states unrepresentable, R16), `§ Evidence Selection`, and `§ Lint Suppression` when writing/refactoring Rust.
 - `rust-cli-style` / `rust-tokio-style` / `alox-style` — load the matching complete inline runtime skill before Rust writing/review (`AGENTS.md § Rust Style — Operating Selection`).
+- `alox-write` — load for the Alox producer-side conformance gate (8-deny hard bar, `// SAFETY:` carve-out, `#[expect]` vs `#[allow]`, `-D warnings` inner loop) when the target profile is Alox.
 - `diagnosing-bugs` — load when a bug/regression blocks an increment.
 - `adr-fmt` / `comment-free` — load when running ADR or Rust comment/doc-budget checks.
 - `create-verification-skill` / `spec-driven-development` — load when contracted to author a verification skill or DEFINE-phase spec.

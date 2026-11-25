@@ -10,7 +10,7 @@ Specialized subagents available via the `Task` tool implement Boyd's OODA loop p
 | `moltke` | Decide | TOML mission contract / package + pre-mortem | `hopper`, `feynman`, `oracle`, `linus`, `hamilton`, `gardener` | mission epic + `mission:<id>` |
 | `hopper` | Act | Verified increments (`red → green → refactor`) | caller (`moltke`: `review-ready` or outcome) | `review-request` |
 | `linus` | Review | `APPROVE` / `NEEDS WORK` on Rust diffs (**pre-merge, blocking**) | caller (`moltke`; relayed to `hopper`) | `review:approved` / `review:needs-work` / `review-report` |
-| `hamilton` | Assurance | Architectural & resource assurance (**during CI/deploy wait**) | `moltke` (triage) | `assurance-report` / `assurance-finding` |
+| `hamilton` | Assurance | Architectural & resource assurance — **deep reviewer on every multi-stage mission** (a single `@moltke` mission that decomposes into > 1 `@hopper` task) **and during CI/deploy wait** | `moltke` (triage) | `assurance-report` / `assurance-finding` |
 | `gardener` | Closeout | Closes completed epics & spent scaffolding; guarded Cargo GC | `moltke` → `user` | none |
 
 ## The Two OODA Loops & Directed Opportunism
@@ -20,6 +20,7 @@ Exactly two loops pivot on `moltke` (the standing mission commander):
 2. **Tactical OODA (`hopper` / `linus` / `moltke`)**: Executes TDD increments, runs pre-merge review (`linus` for Rust; `code-review` skill for non-Rust), independently verifies results, and closes out via `gardener`.
 
 - **Role discipline is doctrinal**: Permissions in `opencode.json` are broad for tempo, but stepping outside role boundaries (e.g., `copernicus` hypothesizing, `feynman` proposing fixes, `moltke` editing code, `linus` running builds) is a doctrine violation.
+- **Multi-stage hamilton engagement**: `@moltke` dispatches `@hamilton` as a deep reviewer on every multi-stage mission — a single mission that decomposes into more than one task dispatched to `@hopper` — in addition to its existing during-CI/deploy-wait role. This is a whole-target assurance pass over the mission's scope and never replaces mandatory pre-merge gates (`@linus`, `code-review`, CI, guard proofs).
 - **Trivial autonomy**: Any agent may close low-risk, in-role, reversible tasks with a named verification check inside its own internal OODA without escalation (`prompts/build.md`).
 
 - **Star topology & permitted access**: The `@moltke`-hub star governs *execution missions* (tactical OODA; strategic dispatch during missions). Documented exceptions to the hub: plan mode dispatches the strategic specialists (`@copernicus`, `@feynman`, `@oracle`) directly for planning evidence, and `@hopper` may delegate scoped worker sub-tasks to the general-purpose `general` subagent (never fleet-role peers/self, never mission orchestration). General workers receive no fleet authority; every mission result and escalation returns to `@moltke` only.

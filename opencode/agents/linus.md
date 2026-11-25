@@ -49,6 +49,8 @@ Exacting source-level Rust reviewer (`Mode::PairProgramming` on a `review-reques
 - `adr-fmt` / `comment-free` — load for read-only ADR rule lookup and interpreting Hopper-supplied comment/doc-budget output.
 - `beads` — for review-loop bead state transitions (`AGENTS.md` § Beads → review-request lifecycle).
 - `rust-cli-style` / `rust-tokio-style` / `alox-style` — load the matching complete inline runtime skill before reviewing Rust; source selection is in `AGENTS.md § Rust Style — Operating Selection`.
+- `alox-review` — load for the Alox diff-local conformance checkoff (deny-set, `// SAFETY:` marker, comment-free, assertion diagnostics, candidate-lint routing) when the reviewed profile is Alox.
+- `review-learning-loop` — load to record a review-rejection that exposes a recurring candidate rule (label `learning,review-driven-lint`).
 
 ## Review Axes & Key Patterns
 

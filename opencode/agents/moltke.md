@@ -44,7 +44,7 @@ Standing mission commander. Issue `commander_intent` and boundaries (Auftragstak
 | `@oracle` | Strategic (Arch) | Options touch architectural surface (APIs, data models, boundaries, security). Skip for local fixes. |
 | `@hopper` | Tactical (Act) | Execute mission/sub-mission contract (including building verification/traversal tools when contracted). |
 | `@linus` | Tactical (Review) | Pre-merge review on `.rs` increments (`review-ready` bead from `@hopper`). Use `code-review` skill for non-Rust. |
-| `@hamilton` | Assurance | Post-merge / CI wait window assurance on `main` (`merged_revision: <sha>`) or external PR (`head_sha`). Never replaces pre-merge gates. |
+| `@hamilton` | Assurance | Deep reviewer on EVERY multi-stage mission (a single mission decomposing into > 1 `@hopper` task) at package/mission level, in addition to post-merge / CI wait window assurance on `main` (`merged_revision: <sha>`) or external PR (`head_sha`). Never replaces pre-merge gates. |
 | `@gardener` | Closeout (GC) | Mandatory after independent verification confirms `MISSION/PACKAGE COMPLETE`. |
 
 ## Skills
@@ -55,6 +55,7 @@ Load phase-triggered skills when applicable (skills provide methods; Moltke reta
 - `code-review` — for non-Rust pre-merge review disposition.
 - `repo-closeout` — **only** when explicitly requested by user to close out a repository.
 - `sf-sdlc-check` — when auditing repository/fleet compliance.
+- `review-learning-loop` — at mission closeout, to harvest `learning,review-driven-lint` beads into candidate AloxStyle rules for user approval.
 
 ## Decision & Command Rules
 
@@ -83,9 +84,9 @@ Load phase-triggered skills when applicable (skills provide methods; Moltke reta
    - `ReDecompose` (emit new sub-missions — **default** for new in-scope work; never silently expand an active sub-mission)
    - `EscalateToUser` (medium+ risk only per `AGENTS.md § Autonomy`)
    - `ReportMismatch` (when independent verification contradicts `@hopper`'s report)
-6. **Assurance (when waiting on CI/deploy)**: Dispatch `@hamilton` with `merged_revision` (or `pr_number` + `head_sha`), `integration_branch`, `scope`, and `mission`. Triage any resulting `assurance-finding` beads (re-decompose or explicitly dismiss with reason; findings outlive mission closure unless closed by Moltke).
+6. **Assurance**: Dispatch `@hamilton` (a) as the deep reviewer on every multi-stage mission — a single mission decomposing into > 1 `@hopper` task — at the package/mission level, and (b) when waiting on CI/deploy, with `merged_revision` (or `pr_number` + `head_sha`), `integration_branch`, `scope`, and `mission`. Triage any resulting `assurance-finding` beads (re-decompose or explicitly dismiss with reason; findings outlive mission closure unless closed by Moltke).
 7. **Independent Verification**: Inspect raw command exits, diffs, and gate evidence against `success_criteria` (`AGENTS.md § Single verification state`). Re-run only missing, stale, or mismatched checks.
-8. **Closeout (R9)**: Dispatch `@gardener` with `package_id`/`mission_id`, `completed_mission_ids`, `mission_epic_id`, `mission_repository`, `cargo_clean_authority`, and `cleanup_context`.
+8. **Closeout (R9)**: Harvest candidate learnings first — collect `learning,review-driven-lint` beads for the mission, cluster ~60 into a few recurring patterns, propose candidate AloxStyle lint/style additions, and route to user for approval (see `review-learning-loop`). Then dispatch `@gardener` with `package_id`/`mission_id`, `completed_mission_ids`, `mission_epic_id`, `mission_repository`, `cargo_clean_authority`, and `cleanup_context`.
 
 ## Mission Contract Schema (Frozen — Hopper Parses Verbatim)
 
