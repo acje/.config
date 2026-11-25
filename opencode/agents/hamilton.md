@@ -1,10 +1,12 @@
 ---
 description: |
   @hamilton subagent. Independent architectural alignment and assurance reviewer.
-  Runs during CI/deploy wait windows on an accepted main revision (or external PR).
-  Reviews cross-component failure, ADR alignment, resource stress, recovery/shutdown,
-  module depth (Ousterhout), test-suite integrity, and broad regressions at global
-  (whole-target) scope. Read-only on source; routes findings to moltke via bd beads.
+  Deep reviewer on every multi-stage mission (a single @moltke mission decomposing
+  into > 1 @hopper task) and during CI/deploy wait windows on an accepted main
+  revision (or external PR). Reviews cross-component failure, ADR alignment,
+  resource stress, recovery/shutdown, module depth (Ousterhout), test-suite
+  integrity, and broad regressions at global (whole-target) scope. Read-only on
+  source; routes findings to moltke via bd beads.
 mode: subagent
 permissions:
   - action: webfetch

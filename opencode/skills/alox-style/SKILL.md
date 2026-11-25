@@ -22,7 +22,8 @@ Define observable success, acceptable degradation, and recovery under normal loa
 overload, and dependency failure. Align API contracts and budgets with these
 outcomes. Distinguish enforced invariants from environmental assumptions in
 service contracts; define behavior when assumptions fail. Within correctness
-and security constraints, prioritize:
+and security constraints, consider the [security qualities and threat
+model](https://acje.github.io/systems/cisq-maturity/), and prioritize:
 
 1. **Maintainability.** Favor simple designs and small, reversible, deployable
    changes.
@@ -197,6 +198,13 @@ project's restrictions on unsafe code.
 Plain line and block comments are prohibited, including safety notes, TODOs,
 lint justifications, and commented-out code.
 
+One exception is a contract marker rather than commentary: a `// SAFETY:` line
+immediately preceding an `unsafe` block or unsafe operation, stating why the
+operation is sound. Keep the line to the soundness argument; put extended
+rationale in the design decision, commit message, or issue. Where the block also
+needs a lint exemption, keep the two distinct: soundness in the marker, the
+exemption's scope in the `reason`.
+
 ## Choose dependencies and tools deliberately
 
 Compare dependencies with equivalent in-house code on maintenance cost,
@@ -205,4 +213,6 @@ project dependency restrictions.
 
 Use the project's formatter and lint configuration. Give lint exceptions
 specific reasons and preserve coherent logic when satisfying size limits.
+Review build-time and proc-macro dependency surfaces through the
+[rust-dep-intake skill](https://github.com/acje/.config/blob/main/opencode/skills/rust-dep-intake/SKILL.md).
 <!-- END INLINE: aloxstyle.md -->
