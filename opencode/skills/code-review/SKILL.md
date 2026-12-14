@@ -1,13 +1,13 @@
 ---
 name: code-review
-description: Structured code review with two modes — `standard` (correctness, types, patterns, tests) and `security` (six OWASP categories with PASS/FAIL verdict). Scope auto-detects PR / file / folder / unstaged changes. Writes a timestamped report under `.ooda/`. Use when the user asks for a code review, security review, or "review this PR/file/folder".
+description: Structured code review with two modes — `standard` (correctness, types, patterns, tests) and `security` (six OWASP categories with PASS/FAIL verdict). Scope auto-detects PR / file / folder / unstaged changes. Return findings inline by default; write a local report or post to a PR only when authorized. Use for code or security review.
 ---
 
 # Code Review
 
 > **Provenance.** Synthesized from coleam00/ai-transformation-workshop@4500128
 > (`.claude/commands/review.md` + `.claude/commands/security-review.md`).
-> Adapted: dropped Atlassian/Jira hooks; reports land in `.ooda/` to match
+> Adapted: dropped Atlassian/Jira hooks; authorized reports land in `.ooda/` to match
 > existing convention; two modes (standard, security) merged into one skill
 > with mode parameter. Optional `gh pr review --comment` posting re-added
 > for PR scope (off by default; user must request it).
@@ -221,7 +221,15 @@ The `**Reference**` field in each finding template is mandatory for security mod
 
 ---
 
-## Report — write to `.ooda/review-<timestamp>.md`
+## Output and authority
+
+Selecting this skill or resolving PR scope grants no write or publication authority. Apply the same rubric regardless of output.
+
+- **Inline (default; commissioned rubric-only review):** Return the verdict, findings and requested checks inline for the invoker. No report file, tracker or learning writes, or publication. Leave mechanical probes to their assigned owners; route check requests inline rather than writing to a review-request bead.
+- **Local report:** Write only when the user or contract authorizes the report path and the role permits the write. Local report authority does not permit posting.
+- **PR publication:** Only under the explicit authorization below. Posting authority does not by itself permit a local report or learning writes.
+
+### Authorized local report — `.ooda/review-<timestamp>.md`
 
 ```bash
 mkdir -p .ooda
@@ -231,10 +239,10 @@ REPORT=".ooda/review-${TS}.md"
 
 ### Optional: post to PR (PR scope only)
 
-If the scope is a PR **and** the user explicitly requests posting the review to GitHub:
+Only if the scope is a PR, the user explicitly requests posting to that PR, and the role and permissions allow it, post the reviewed text as the comment body. Use the inline text or an already authorized local report; do not create a report just to publish.
 
 ```bash
-gh pr review <PR_NUMBER> --comment --body "$(cat ${REPORT})"
+gh pr review "$PR_NUMBER" --comment --body "$BODY"
 ```
 
 Do **not** post by default. Ask or wait for explicit instruction. Never post Jira or
@@ -339,7 +347,7 @@ Atlassian comments.
 
 ## Final reply (terse, structured)
 
-After writing the report, reply with:
+Return the verdict and findings inline, or point to the authorized local report if written. Report publication only if it actually occurred.
 
 ```
 Mode: <standard|security>
@@ -348,17 +356,16 @@ Verdict / Recommendation: <...>
 Issues: Critical=<n>  High=<n>  Medium=<n>  Low=<n>
 Dispositions: Blocking=<n> Advisory=<n> Unknown=<n>   (standard mode only)
 Validation: <raw results/exits; gate satisfaction and diagnostic disposition separately>   (standard mode only)
-Report: .ooda/review-<timestamp>.md
+Report: <inline | .ooda/review-<timestamp>.md>
 ```
 
 ## Discipline
 
 - Be specific: cite `file:line` for every issue.
 - Suggest fixes; don't just flag problems.
-- Don't post to GitHub. Don't update Jira. Reports stay local; the
-  orchestrator decides what to do with them.
+- Do not publish except through the authorized PR route above. Never update Jira or Atlassian.
 - Don't fabricate validation results — if a tool isn't installed, mark
   the row `SKIPPED` with a one-line reason.
 - Focus on the actual diff. Pre-existing issues are fair game only if
   Critical or directly tangled with the change.
-- Review learning loop — when a review-rejection exposes a recurring pattern not covered by the repo's deny set or style, register it via `review-learning-loop` (`.ooda/tmp/<mission_id>/learning.md` + a `learning,review-driven-lint` `bd` bead; it later aggregates into `sf-sdlc/docs/learnings/`), and for Rust in a no-async Alox service use `alox-review` as the conformance checkoff.
+- Review learning loop — when a review-rejection exposes a recurring pattern not covered by the repo's deny set or style, register it via `review-learning-loop` only if existing role and contract permit learning writes (`.ooda/tmp/<mission_id>/learning.md` + a `learning,review-driven-lint` `bd` bead; it later aggregates into `sf-sdlc/docs/learnings/`), and for Rust in a no-async Alox service use `alox-review` as the conformance checkoff.
