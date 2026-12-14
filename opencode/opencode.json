@@ -117,6 +117,7 @@
         }
       },
       "repowise": {
+        "disabled": true,
         "type": "local",
         "command": [
           "/Users/anders.jensen/.local/bin/repowise",
