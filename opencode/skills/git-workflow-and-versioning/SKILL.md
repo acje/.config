@@ -7,8 +7,8 @@ description: >-
   commits on main, inspection-gated init/add/commit/push protocol, atomic
   commits, message conventions, save points, pre-commit hygiene, release and
   semantic versioning. Load before any `git init`/`add`/`commit`/`push` or
-  commit-message construction. Commands are guidance, never authority — commit,
-  push, and destructive recovery stay user/caller-gated.
+  commit-message construction. Commands supply methods, not commit, push, or
+  recovery authority.
 ---
 
 # Git Workflow and Versioning
@@ -19,7 +19,7 @@ Git is your safety net. Treat commits as save points and history as documentatio
 
 ## When to Use
 
-Any code change you commit, split, or release, and any Git state mutation. The technique lives here; the authority to act does not. Commands in this skill are guidance, not authorization: following it never grants commit, push, or destructive-recovery rights. Load this skill before any `git init`, `git add`, `git commit`, `git push`, or commit-message construction (fleet AGENTS.md § Commits; build Rule 3/9; hopper R10; scar GIT-WORKFLOW.md:21 "commands are guidance, not authorization to execute").
+Any code change you commit, split, or release, and any Git state mutation. Load before any `git init`, `git add`, `git commit`, `git push`, or commit-message construction. Commands supply methods, not authority (scar `GIT-WORKFLOW.md:21`). Use fleet `AGENTS.md` § **Commits & Bash Hygiene** for local commit and push policy, `prompts/build.md` § **Direct Work or Commission** for Build's route, and `agents/hopper.md` § **Role & Boundaries** → **Review and commit** for commissioned review and readiness.
 
 ## SCAR Single-Checkout Environment & No Parallel Git State
 
@@ -36,11 +36,11 @@ Unconditional fleet default, not an optional side-note (scar `GIT-WORKFLOW.md:11
 - **No feature branches.** No long-lived *or* short-lived branches, no candidate stacks, no merge commits (`git merge`). Integrate small, reversible increments directly on trunk; `main` stays always deployable.
 - **Never rewrite accepted history.** Never amend, rebase, `git reset --hard`, or force-push declared accepted history (scar `GIT-WORKFLOW.md:25`; `ALGORITHM.html#authority:216`). A supplied linear log does not prove no rewrite, exclusivity, intent, or historical authority.
 - **Mistakes are corrected forward.** A scoped mistake in accepted history is corrected by a new scoped task and an authorized single-parent append-only corrective commit — never by erasing decisions.
-- **Off-the-rails uncommitted increments** are recovered non-destructively: diff inspection, targeted unstaging, scoped file restore of only the drafter increment — while preserving unrelated dirty work. Destructive recovery is not a default.
+- **Off-the-rails uncommitted increments** are recovered non-destructively: diff inspection, targeted unstaging, scoped file restore of only the drafter increment — while preserving unrelated dirty work. Never perform destructive recovery automatically.
 
 ## Inspection-Gated Git Protocol & Scoped Staging
 
-Consolidates scar `GIT-WORKFLOW.md` with build Rule 3 and AGENTS.md § Bash hygiene item 5.
+Apply scar `GIT-WORKFLOW.md` mechanics within the named fleet authority above; inspection is not permission to act.
 
 ### Observe & frame before any Git state mutation
 
@@ -56,6 +56,8 @@ Before `git init` on an existing user-owned non-repository directory: confirm no
 
 ### Inspection-gated `git add` / `git commit`
 
+Commit autonomously only within existing scope and authority, after applicable review and verification gates pass and staging is clear of unrelated work and secrets. Readiness does not override a caller hold or expand edit authority.
+
 - Stage only explicit scoped paths: `git add -- <explicit scoped paths>`; never blanket add.
 - Before `git commit`: inspect `git status` and the full `git diff --cached` content (never `--name-only`); verify no secrets/credentials or `.ooda/` / `.scratchpad/` artefacts are staged; confirm no unreviewed hooks/filters/signing execute arbitrary code; confirm repo-native verification tiers passed.
 - After `git commit`: record the full commit SHA, inspect the actual commit content and its sole parent (`git rev-parse <sha>^`), and confirm `refs/heads/main` names that exact single-parent successor.
@@ -68,10 +70,10 @@ Before `git push`: confirm the exact repository path, remote, target ref, and li
 
 ### 1. Commit Early, Commit Often
 
-Each successful increment gets its own commit. Don't accumulate large uncommitted changes.
+Each ready, authorized increment gets its own commit. Don't accumulate large uncommitted changes.
 
 ```
-Implement slice → Verify → Commit → Next slice
+Implement slice → Satisfy applicable review and verification gates → Commit → Next slice
 
 Not: Implement everything → Hope it works → Giant commit
 ```
@@ -109,7 +111,7 @@ from the structural change — e.g. `tidy: extract parse_header from decode`.
 
 ### 4. Keep Concerns Separate
 
-Don't combine formatting changes with behavior changes, or refactors with features — each concern is a separate commit (fleet Tidy First, hopper R3: one axis of advance). Small cleanups (renaming a variable) may ride along at reviewer discretion.
+Don't combine formatting changes with behavior changes, or refactors with features — each concern is a separate commit (`agents/hopper.md` § **Execution Rules**, Tidy First). Small cleanups (renaming a variable) may ride along at reviewer discretion.
 
 ### 5. Size Your Changes
 
@@ -127,8 +129,8 @@ Target ~100 lines per change; split anything over ~1000 lines.
 Agent starts work
     │
     ├── Makes a change
-    │   ├── Test passes? → Commit → Continue
-    │   └── Test fails?  → Repair or revert the increment → Investigate
+    │   ├── Applicable gates pass and commit is authorized? → Scoped commit → Continue
+    │   └── Gate fails? → Repair or roll back only the increment → Investigate
     │
     └── Feature complete → All commits form a clean history
 ```
@@ -150,7 +152,7 @@ POTENTIAL CONCERNS:
 - <anything a reviewer should verify>
 ```
 
-The DIDN'T TOUCH section proves you did not go on an unsolicited renovation (hopper R17 surface-not-execute).
+The DIDN'T TOUCH section records scope discipline (`agents/hopper.md` § **Execution Rules**, Code quality).
 
 ## Pre-Commit Hygiene
 
@@ -196,7 +198,7 @@ Commits track *your* change; a **version** is how *consumers* track it. A versio
 
 ### Tag the release; derive the version from the tag
 
-A release is an immutable point in history. Tag it so it can always be reproduced, and derive the version from the tag rather than hand-editing scattered files. Tag push (`git push origin <tag>`) requires separate, explicit user authority — push remains user-driven (fleet AGENTS.md § Commits).
+A release is an immutable point in history. Tag it so it can always be reproduced, and derive the version from the tag rather than hand-editing scattered files. Tag push (`git push origin <tag>`) requires separate, explicit user authority — push remains user-driven (fleet `AGENTS.md` § **Commits & Bash Hygiene**).
 
 ### Keep a changelog written for humans
 
