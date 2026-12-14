@@ -121,6 +121,11 @@ agent-browser screenshot --full   # Full page
 agent-browser pdf output.pdf      # Save as PDF
 ```
 
+Viewport: pass the size once per session, never per screenshot. Chrome clamps
+headless `--window-size` to a 500 px minimum, so a requested 390 px phone width
+renders a 500 px layout and writes a 390 px crop — a wider layout, silently.
+For anything below 500 px use device emulation instead (`set device`, below).
+
 ### Video recording
 ```bash
 agent-browser record start ./demo.webm    # Start recording (uses current URL + state)
