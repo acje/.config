@@ -4,6 +4,7 @@
   "websearch": false,
   "compaction": {
     "auto": true,
+    "background": true,
     "keep": {
       "tokens": 18000
     },
@@ -92,8 +93,7 @@
   },
   "model": "opencode-go/deepseek-v4.1-flash",
   "experimental": {
-    "subagent_depth": 4,
-    "background_compaction": true
+    "subagent_depth": 4
   },
   "plugins": [
     {
