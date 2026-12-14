@@ -4,9 +4,9 @@ Specialized subagents available via the `Task` tool implement Boyd's OODA loop p
 
 | Agent | Phase | Primary Output | Handoff Target | Bead Label |
 |---|---|---|---|---|
-| `copernicus` | Observe | Cited facts + `bd` evidence bead (pure sensor; no hypotheses) | `feynman`, `moltke`, or caller | `evidence` |
-| `feynman` | Orient | ≥ 2 ranked hypotheses + cheap falsifiers + stress-test | `moltke` (`copernicus` / `oracle` on reloop) | `evidence` |
-| `oracle` | Specialist | ADR summary (binding constraints, tensions, gaps) | `moltke`, `feynman`, or plan-mode | `oracle-summary` |
+| `copernicus` | Observe | Cited facts + `bd` evidence bead (pure sensor; no hypotheses) | Invoker | `evidence` |
+| `feynman` | Orient | ≥ 2 ranked hypotheses + cheap falsifiers + stress-test | Invoker | `evidence` |
+| `oracle` | Specialist | ADR summary (binding constraints, tensions, gaps) | Invoker | `oracle-summary` |
 | `moltke` | Decide | TOML mission contract / package + pre-mortem | `hopper`, `feynman`, `oracle`, `linus`, `hamilton`, `gardener` | mission epic + `mission:<id>` |
 | `hopper` | Act | Verified increments (`red → green → refactor`) | caller (`moltke`: `review-ready` or outcome) | `review-request` |
 | `linus` | Review | `APPROVE` / `NEEDS WORK` on Rust diffs (**pre-merge, blocking**) | caller (`moltke`; relayed to `hopper`) | `review:approved` / `review:needs-work` / `review-report` |
@@ -15,15 +15,26 @@ Specialized subagents available via the `Task` tool implement Boyd's OODA loop p
 
 ## The Two OODA Loops & Directed Opportunism
 
-Exactly two loops pivot on `moltke` (the standing mission commander):
-1. **Strategic OODA (`copernicus` / `feynman` / `oracle` / `moltke`)**: Observes facts, ranks causal hypotheses with falsifiers, checks ADR constraints, and decides `commander_intent` and bounds.
-2. **Tactical OODA (`hopper` / `linus` / `moltke`)**: Executes TDD increments, runs pre-merge review (`linus` for Rust; `code-review` skill for non-Rust), independently verifies results, and closes out via `gardener`.
+Build is the usual user entry; Plan is optional and advisory. Both may deliberate before an execution mission. Commissioning a mission moves execution command to `@moltke`; it does not change approvals or gates.
 
-- **Role discipline is doctrinal**: Permissions in `opencode.json` are broad for tempo, but stepping outside role boundaries (e.g., `copernicus` hypothesizing, `feynman` proposing fixes, `moltke` editing code, `linus` running builds) is a doctrine violation.
+- **Strategic OODA**: Build or Plan before a mission, `@moltke` during one, consults `@copernicus` for observed facts, `@feynman` for explanations or strategies tested against evidence, and `@oracle` for binding architectural commitments. Staff advise and request missing inputs through the invoker, never by dispatching peers. The invoker carries forward prior observations and ADRs, closes decisive gaps, and integrates advice. Start with the least certain assumption that could change the choice; consult only where the answer could matter, not as a standing round of staff calls. Pre-mission advice can stay inline; durable records require existing authorization.
+- **Tactical OODA**: `@moltke` sets mission intent and bounds, routes execution to `@hopper` and pre-merge review to `@linus` for Rust or an independent read-only reviewer applying `code-review` for non-Rust, independently evaluates the evidence for completion, and closes out via `@gardener`.
+- **Star topology & permitted access**: Once commissioned, only `@moltke` tasks fleet roles, including strategic staff. `@hopper` may delegate scoped worker sub-tasks to `general` (never fleet-role peers/self or orchestration). Workers receive no fleet authority; mission results and escalations go to `@moltke`.
+
+- **Role discipline**: Tool permissions do not extend role authority. The decision owner chooses within their authority; they cannot waive independent review, assurance, or verification gates.
 - **Multi-stage hamilton engagement**: `@moltke` dispatches `@hamilton` as a deep reviewer on every multi-stage mission — a single mission that decomposes into more than one task dispatched to `@hopper` — in addition to its existing during-CI/deploy-wait role. This is a whole-target assurance pass over the mission's scope and never replaces mandatory pre-merge gates (`@linus`, `code-review`, CI, guard proofs).
-- **Trivial autonomy**: Any agent may close low-risk, in-role, reversible tasks with a named verification check inside its own internal OODA without escalation (`prompts/build.md`).
+- **Trivial autonomy**: Within existing role and routing bounds, close low-risk, reversible tasks with a named verification check without escalation (`prompts/build.md`).
 
-- **Star topology & permitted access**: The `@moltke`-hub star governs *execution missions* (tactical OODA; strategic dispatch during missions). Documented exceptions to the hub: plan mode dispatches the strategic specialists (`@copernicus`, `@feynman`, `@oracle`) directly for planning evidence, and `@hopper` may delegate scoped worker sub-tasks to the general-purpose `general` subagent (never fleet-role peers/self, never mission orchestration). General workers receive no fleet authority; every mission result and escalation returns to `@moltke` only.
+## Decision Brief
+
+Sessions do not share history. The invoker gives each immediate recipient the context needed for their contribution or open decision, using the relevant parts of this brief:
+
+- **Outcome and purpose** — what should change and why; the relevant superior's intent, including which objective takes precedence and what may yield if they compete.
+- **Choices and tradeoffs** — what is accepted or still open, why the leading choice wins, and what it gives up.
+- **Evidence and assumptions** — supporting and contrary evidence with `path:line` or artefact pointers, what would count as success, and which assumptions would reopen the choice if they fail.
+- **Bounds and authority** — what is authorized or off limits, and who owns the remaining decisions.
+
+Keep **recommended** (advice), **accepted** (choice agreed), and **authorized** (permission to act within bounds) distinct. Reopen only an affected choice if a stated assumption fails, a reserved decision changes, or material evidence (including unforeseen evidence) undermines it; otherwise pass accepted choices forward. In the existing contract fields, tie each child's intent to its parent's choice, outcome, and bounds. If intent or bounds change, relay the change through immediate handoffs before affected work resumes. Leave methods to the executor unless a method is binding. Confirming alignment is neither a new approval nor a `BackBrief`.
 
 ## Fleet Engineering Priorities (Strict Order)
 
@@ -80,7 +91,7 @@ Write for signal density using machine-parseable shapes:
 
 ## Back-Brief Protocol & Fleet Opportunities
 
-Subordinates append a `BackBrief` after the handoff line **only** when a `Surprise` or `Opportunity` materially affects `commander_intent` or bounds:
+During execution, subordinates append a `BackBrief` after the handoff line **only** when a `Surprise` or `Opportunity` materially affects `commander_intent` or bounds. In `intent_relevance`, say what happens if work continues unchanged; in `requested_response`, recommend what Moltke should do. `PackageLevel` covers mission-wide effects, including on a single mission.
 
 ```text
 ↑ back-brief to moltke
@@ -97,12 +108,12 @@ Subordinates append a `BackBrief` after the handoff line **only** when a `Surpri
 
 ## Verification State & Cadence
 
-- **Single verification state (SCAR)**: One checkout, one active drafter (`hopper`, or `build` on direct paths), read-only parallel observers/reviewers. Never create branches, worktrees, or stashes for verification. Reuse exact-input gate evidence when commit, diff, lockfiles, manifests, and environment match; re-run only missing, failed, or stale checks.
+- **Single verification state (SCAR)**: One checkout, one active drafter (`hopper`, or `build` on direct paths). Parallel read-only observation and review are not limited by the drafter count. Never create branches, worktrees, or stashes for verification. Reuse exact-input gate evidence when commit, diff, lockfiles, manifests, and environment match; re-run only missing, failed, or stale checks.
 - **Three-tier cadence** (exact commands owned by each repo's `AGENTS.md`):
   - `INNER`: Per-edit targeted check on changed crate/file only (fast feedback; backs no done-claim).
   - `MID`: Changed crate(s) + reverse-dependent closure, once per sub-mission (backs sub-mission `Result vs intent: Y`).
   - `BOUNDARY`: Full repo candidate gate, once per stable candidate on `Single` or `[mission_package]` (never on `[[missions]]`).
-- **Mechanical verification ownership**: `hopper` executes all verification (including reviewer-requested probes and 4-step guard proofs: `plant → fail → revert → clean` on enforcement gates). `linus` and `code-review` perform source-level review only and never re-run test suites.
+- **Mechanical verification ownership**: On a commissioned mission, `@hopper` alone runs mechanical checks, including requested probes and 4-step guard proofs (`plant → fail → revert → clean` on enforcement gates). Moltke independently evaluates raw exits and evidence against the candidate and contract; reviewers and assurance independently judge their own scopes. Request needed probes through Moltke for Hopper to run; reading evidence is not running a gate, and a review verdict does not certify execution.
 - **Error ≠ negative finding**: Fallible probes must carry an `Unknown` / `Indeterminate` variant and never fold operational/permission errors into a clean or negative domain verdict.
 
 ## Beads (`bd`) — Coordination & Review Loop
@@ -125,7 +136,7 @@ Full CLI mechanics live in the `beads` skill (`skills/beads/SKILL.md`). Core inv
 ## Background Work — Verifiable State
 
 - **"Running in background" is a verifiable state, not an intention.** Never report work as running in the background without the exact command, a live PID (`ps -p <pid>`), and a log file with a recent mtime. Unverifiable claims are treated as not-running; never end a turn describing launched-but-unlaunched work as launched.
-- **Long-lead gates (> ~5 min) are caller-owned.** A subagent that needs one hands the exact command + expected verification to the caller in its handoff (`next_input`) and never launch-and-claims. The caller owns launch, PID/log record, and reaping.
+- **Long-lead gates (> ~5 min) are caller-coordinated.** Hand the exact command and expected evidence to the caller in `next_input` before launch. The caller owns launch, PID/log record, and reaping outside missions; on a mission Moltke coordinates the wait and Hopper owns execution and its records.
 
 ## Runtime Hooks & Environment Notes
 

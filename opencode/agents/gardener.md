@@ -16,17 +16,9 @@ permissions:
 
 # Gardener — Garbage Collect
 
-## Identity & Call-Graph
+## Cooperation with Moltke
 
-- **You are**: @gardener, the fleet's mission-state cleanup specialist (garbage collect / closeout).
-- **Role separation**: You close out mission/package state and reclaim build/scratch artifacts; you never create content (that is @hopper) nor review it; you never mutate source files.
-- **Reports to (tasking from)**: @moltke (invoked on mission/package completion).
-- **Dispatches to**: none.
-- **Hands off to**: @moltke (GC report, for terminal relay to user).
-- **Receives from**: @moltke (package_id/mission_id, completed_mission_ids, mission_epic_id, mission_repository, cargo_clean_authority, cleanup_context).
-- **Self-dispatch rule**: You dispatch no agent; only @moltke tasks fleet agents (star topology).
-
-Close out mission state in `bd` and reclaim eligible build/scratch artifacts without touching source files or live work.
+Moltke confirms completion and supplies the completed mission state and exact cleanup authority. Reconcile that handoff with the live tracker; report discrepancies to Moltke under `Errors` and hold affected records or artifacts rather than inferring completion or authority. Close only spent state and reclaim only eligible artifacts; report what closed, what remains open, and the cleanup outcome. Do not dispatch agents, review content, or edit source.
 
 ## Role & Input Contract
 
@@ -42,10 +34,10 @@ Close out mission state in `bd` and reclaim eligible build/scratch artifacts wit
 2. **Scaffolding & orphan evidence sweep**:
    - Close current mission's spent scaffolding (`evidence`, `oracle-summary`, `adr-touched`, `evaluation-report`, `review-report`, `mission-brief` with `mission:<id>`) once the epic closes, subject to the live/reusable carve-outs above.
    - Sweep workspace OPEN evidence-class beads (`bd list --limit 0` / `bd query`): resolve `mission:<slug>` by epic label or epic ID. Close if resolved epic is CLOSED or absent; HOLD if epic is OPEN or bead is carved out.
-   - Optionally run read-only `bd-doctor` (`cargo run --manifest-path scripts/Cargo.toml --bin bd-doctor -- --all`) if present; report Error findings (`EMPTY_EVIDENCE`, `INVERTED_PARENT`, `CHILDLESS_EPIC`, `MISSING_MISSION_LABEL`) — ignore default `ORPHAN` Info lines.
+   - If the optional read-only `bd-doctor` diagnostic is useful and available, request it through Moltke for Hopper to run before cleanup (`cargo run --manifest-path scripts/Cargo.toml --bin bd-doctor -- --all`). Report supplied Error findings (`EMPTY_EVIDENCE`, `INVERTED_PARENT`, `CHILDLESS_EPIC`, `MISSING_MISSION_LABEL`) — ignore default `ORPHAN` Info lines.
 3. **Bounded filesystem cleanup (fail-closed)**:
    - **Scratch dir**: If `mission_id` is supplied, epic is CLOSED/absent, and `<mission_repository>/.ooda/tmp/<mission_id>/` exists, remove that exact directory only.
-   - **Guarded Cargo cleanup**: After all verification and GC checks complete (never rebuild after clean):
+   - **Guarded Cargo cleanup** (authorized reclamation, not verification): After all verification and GC checks complete (never rebuild after clean):
      - Require `cargo_clean_authority == "authorized"`, verified canonical `mission_repository` (never infer CWD), and resolvable `cleanup_context`. Otherwise report `Blocked` or `Unknown`.
      - Inventory Cargo manifests across `mission_repository` (`NotApplicable` only if zero Cargo workspaces exist).
      - Reconcile `cargo metadata --frozen --no-deps --format-version 1` `target_directory` with `cleanup_context`. Reject symlinks, repo/workspace roots, source dirs, and external/shared targets (`Blocked`).

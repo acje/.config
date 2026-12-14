@@ -40,20 +40,19 @@ because the question "what should we even decide, and in what order" does
 not fit in one context window. It is not the other planning apparatus in
 this fleet:
 
-- **moltke** commands *execution* of an already-decided mission (contract +
-  pre-mortem + rollback). Route to moltke once a wayfinder ticket resolves
-  into a concrete, shippable mission — not before.
+- **Build** is the usual continuation when a ticket resolves into a concrete,
+  shippable mission. Build commissions authorized execution through Moltke;
+  the ticket's resolution does not authorize it.
 - **feynman** orients on a *diagnosed* problem with a bounded hypothesis set.
-  Route to feynman when a single ticket's resolution is genuinely
-  multi-hypothesis and needs falsifiers, not when the whole map is still fog.
-- **plan mode** is single-session planning. Route there when the fuzzy idea
-  turns out to fit in one session — see step 2 of Chart the map below.
+  Ask the invoker for this advice when a ticket needs falsifiers, not when
+  the whole map is still fog.
+- **Plan** is optional single-session advice, not a prerequisite to Build.
 
 Rule for future sessions: if the ask is "figure out what we're even deciding,
 across more than one session" → wayfinder. If the ask is "execute this
-already-decided thing" → moltke. If unsure which, default to wayfinder's
-step 2 (map the frontier); an empty frontier means the fog was thin enough
-for plan mode or moltke directly.
+already-decided thing" → Build. If unsure which, default to step 2 (map the
+frontier); an empty frontier needs no map. Continue through Build, or use
+Plan for advice only.
 
 ## Plan, don't do
 
@@ -212,8 +211,8 @@ for the human's side of it (an agent that answers its own grilling
 questions has broken this).
 
 - **Research** (AFK): reading documentation, third-party APIs, or local
-  resources to surface a fact a decision waits on. Resolved by dispatching
-  **copernicus via Task**; findings land in a bd evidence bead
+  resources to surface a fact a decision waits on. The invoker routes to
+  **copernicus** under shared doctrine; findings land in a bd evidence bead
   (`--labels evidence,mission:<map-id>`), and the ticket's resolution
   comment links that bead id — not a throwaway branch.
 - **Prototype** (HITL): raise the fidelity of the discussion by
@@ -295,8 +294,8 @@ User invokes with a loose idea.
    across the whole space rather than deep on any one thread, surfacing the
    open decisions and the first steps takeable now. **If this surfaces no
    fog** — the way to the destination is already clear, the whole journey
-   small enough for one session — you don't need a map. Stop and ask the
-   user whether plan mode or a direct moltke mission fits better.
+   small enough for one session — you don't need a map. Continue through
+   Build by default, or use Plan for advice only.
 3. **Create the map**: `bd create "<destination title>" --type epic
    --labels wayfinder:map --description "<Destination + Notes filled in,
    Decisions-so-far empty, fog sketched into Not yet specified>"`.
@@ -307,9 +306,8 @@ User invokes with a loose idea.
    other). Wiring sorts them into the frontier and the blocked; everything
    you can't yet specify stays in the fog — the **Not yet specified**
    section.
-5. **Fire the research tickets.** For each research ticket just created,
-   dispatch copernicus via Task to resolve it, capturing findings in a bd
-   evidence bead and linking its id from the ticket.
+5. **Start the research tickets.** Route them to copernicus through the
+   invoker as above; link each evidence bead from its ticket.
 6. Stop — charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map

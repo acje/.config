@@ -1,13 +1,13 @@
 ---
 name: spec-driven-development
-description: Writes a structured, human-approved specification before coding — the shared source of truth for what is being built, why, and how we know it is done. Use in the DEFINE phase when starting a new project, feature, or significant change with no spec yet; when requirements are unclear, ambiguous, or only a vague idea; or when one requirement spans several independently testable capabilities needing a capability map. Spec approval precede implementation; planning/implementation route to fleet plan-mode/moltke/hopper.
+description: Writes a structured, human-approved specification before coding — the shared source of truth for what is being built, why, and how we know it is done. Use in the DEFINE phase when starting a new project, feature, or significant change with no spec yet; when requirements are unclear, ambiguous, or only a vague idea; or when one requirement spans several independently testable capabilities needing a capability map. After DEFINE approval, use Build or optional Plan to deliberate, then Moltke and Hopper for authorized execution.
 ---
 
 # Spec-Driven Development
 
 ## Overview
 
-Write a structured specification before writing code. The spec is the shared source of truth between the author and the human — it defines what we're building, why, and how we'll know it's done. Code without a spec is guessing. This skill owns the DEFINE-phase clarification, content, and approval gates; it does not run plan/build (fleet plan-mode, moltke, hopper own those).
+Write a structured specification before writing code. The spec is the shared source of truth between the author and the human — it defines what we're building, why, and how we'll know it's done. Code without a spec is guessing. This skill owns DEFINE clarification, content, and approval; it does not plan or execute the work.
 
 **Read-only mode.** Invoked in a read-only context (e.g. plan mode, or any context without write authority), this skill produces the spec inline in the reply or in a bd bead — it never writes to the working tree and never proceeds toward planning or implementation. Where the active mode authorizes file writes, the spec may be saved as a repository file.
 
@@ -26,18 +26,11 @@ Spec-driven development has four phases, preceded by a scope check (Phase 0) tha
 
 ```
 SPECIFY ──→ PLAN ──→ TASKS ──→ IMPLEMENT
-   │          │        │          │
-   ▼          ▼        ▼          ▼
- Fleet      plan-     moltke-    hopper-
- DEFINE     mode      contracted  executed
- gate       authors   packages    (TDD)
+ DEFINE    Build or   Moltke      Hopper
+ gate      Plan       contracts   executes
 ```
 
-In the fleet, only the SPECIFY gate is this skill's approval checkpoint:
-plan-mode authors the plan, moltke contracts mission packages, hopper executes
-with Kent Beck TDD and verify-before-claim. This skill keeps the DEFINE gate
-and the spec-as-living-document discipline authoritative; it does not assign
-human review gates to PLAN/TASKS/IMPLEMENT.
+Only SPECIFY is this skill's approval checkpoint. Build can plan or use Plan for optional advice; Moltke contracts authorized missions and Hopper executes. Existing downstream review and authorization gates remain unchanged.
 
 ### Phase 0: Scope Check
 
@@ -105,8 +98,8 @@ REFRAMED SUCCESS CRITERIA:
 **Stop after writing the spec (CRITICAL).** Once the spec is saved:
 
 1. Summarize it and list any Open Questions.
-2. Hand it to the owning caller for the DEFINE approval checkpoint. In the fleet the approval checkpoint is caller-granted (plan-mode/moltke hold downstream authority), not a direct user ask — clarify with the end user only per the autonomy risk gate.
-3. STOP YOUR TURN. Do NOT start planning or implementing in the same turn. Planning starts only after the spec is approved through the DEFINE checkpoint in a later turn (fleet: plan-mode/moltke/hopper execute the downstream phases).
+2. Hand it to the owning caller for the human DEFINE approval checkpoint; the caller handles the checkpoint, not a direct user ask from this skill. Clarify with the end user only per the autonomy risk gate.
+3. STOP YOUR TURN. Do NOT start planning or implementing in the same turn. Planning starts only after the spec is approved through the DEFINE checkpoint in a later turn.
 
 ### Phase 2: Plan
 
@@ -118,7 +111,7 @@ With the validated spec, generate a technical implementation plan:
 4. Identify parallel vs sequential work
 5. Define verification checkpoints between phases
 
-In the fleet, route the plan to plan-mode / moltke (mission contract with verify tiers); durable task state lives in bd beads, not a markdown task store.
+Continue through Build by default; Plan is optional advice. Build passes the accepted plan to Moltke for authorized execution (mission contract with verify tiers). Durable task state lives in bd beads, not a markdown task store.
 
 ### Phase 3: Tasks
 

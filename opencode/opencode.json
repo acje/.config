@@ -136,36 +136,36 @@
   "agents": {
     "build": {
       "system": "{file:./prompts/build.md}",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/gpt-6.2-sol#medium"
     },
     "plan": {
       "system": "{file:./prompts/plan.md}",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/claude-opus-5.5#high"
     },
     "moltke": {
       "system": "{file:./agents/moltke.md}",
       "mode": "subagent",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/gpt-6.2-sol#high"
     },
     "feynman": {
       "system": "{file:./agents/feynman.md}",
       "mode": "subagent",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/gpt-6.3-astra#xhigh"
     },
     "linus": {
       "system": "{file:./agents/linus.md}",
       "mode": "subagent",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/claude-opus-5.5#xhigh"
     },
     "hamilton": {
       "system": "{file:./agents/hamilton.md}",
       "mode": "subagent",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/gpt-6.3-astra#xhigh"
     },
     "hopper": {
       "system": "{file:./agents/hopper.md}",
       "mode": "subagent",
-      "model": "dramallama/Drama-Auto"
+      "model": "github-copilot/gpt-6.2-sol#high"
     },
     "copernicus": {
       "system": "{file:./agents/copernicus.md}",
@@ -181,6 +181,12 @@
       "system": "{file:./agents/gardener.md}",
       "mode": "subagent",
       "model": "dramallama/Drama-Auto"
+    },
+    "general": {
+      "model": "github-copilot/claude-sonnet-5.5#medium"
+    },
+    "explore": {
+      "model": "github-copilot/claude-haiku-5.5#low"
     }
   }
 }

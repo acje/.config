@@ -7,59 +7,55 @@ Eight subagents orchestrated across two OODA loops (`Strategic` and `Tactical`),
 | Role | Agent | Responsibility |
 |---|---|---|
 | Observe | `copernicus` | Pure sensor. Gathers cited facts (`path:line`, command exits, web/spec docs); registers large evidence in `bd` beads. No hypotheses, no edits. |
-| Orient | `feynman` | Synthesizes observations into ≥ 2 ranked causal hypotheses with cheap falsifiers and a stress-test. Re-tasks `copernicus` on blocked falsifiers; consults `oracle` on architectural surfaces. |
+| Orient | `feynman` | Ranks falsifiable hypotheses or tests supplied strategies. Stress-tests the leader and asks the invoker for decisive missing inputs. |
 | Specialist | `oracle` | Surfaces binding ADR constraints, tensions, and gaps via `adr-fmt` or markdown fallback. Informs, never decides. |
 | Decide | `moltke` | Standing mission commander (Auftragstaktik). Sets `commander_intent`, authors TOML mission contracts/packages with pre-mortem and abort criteria, commands `hopper`/`linus`/`hamilton`, verifies results, and invokes `gardener`. |
 | Act | `hopper` | Executes mission contracts via TDD (`red → green → refactor`), Tidy First commit separation, and tier-scoped verification (`inner`/`mid`/`boundary`). Returns `review-ready` beads and outcomes to `moltke`; may delegate scoped worker sub-tasks to the general-purpose `general` subagent (non-fleet, no authority). |
 | Review | `linus` | Pre-merge Rust-specialist code reviewer (source-level, diff-local). Reviews idioms, type safety, `unsafe` soundness, resource contracts, module depth (Ousterhout), and test integrity. Read-only on source; writes verdicts to `bd` beads. |
-| Assurance | `hamilton` | Runs during CI/deploy wait windows on `main` (or external PRs), global scope. Reviews cross-component failure, ADR alignment, resource stress, recovery/shutdown, module depth (Ousterhout), test-suite integrity, and broad regressions. Read-only; files `assurance-finding` beads for `moltke`. |
+| Assurance | `hamilton` | Whole-target assurance on every multi-stage mission and during CI/deploy waits. Read-only; files `assurance-finding` beads for `moltke`. |
 | Closeout | `gardener` | Closes completed `bd` mission epics and spent scaffolding, holds live findings, and runs guarded Cargo artifact cleanup. |
 
-## The Two OODA Loops
+## Before a mission
+
+Both primary modes can consult staff directly when advice could change a choice. Staff reply to the invoker, not one another.
 
 ```mermaid
-flowchart LR
-    U([User]) --> B[Build mode]
-    B -->|Uncertain / coupled / multi-step| M{{Moltke · Decide & Command}}
-
-    subgraph Strategic[Strategic OODA]
-        direction TB
-        C[Copernicus · Observe] -->|Evidence| F[Feynman · Orient]
-        F -->|Blocked falsifier| C
-        O[Oracle · ADR constraints]
-    end
-
-    subgraph Tactical[Tactical OODA]
-        direction TB
-        H[Hopper · Execute & verify] -->|review-ready bead| M
-        M -->|Dispatch review| L[Linus / code-review]
-        L -->|Verdict| M
-        M -->|Relay verdict| H
-    end
-
-    M <-->|Task / Report| C & F & O
-    M -->|Contract| H
-    H -->|Verified outcome| M
-    M -->|CI / deploy wait| A[Hamilton · Assurance]
-    A -->|Findings| M
-    M -->|Complete| G[Gardener · GC]
-    G -->|GC summary| M
-    M -->|Final report| U
+flowchart TB
+    U["User"] --> B["Build: usual entry"]
+    U --> P["Plan: optional advice"]
+    B <-->|Consult / advice| S["Copernicus: evidence<br/>Feynman: orientation<br/>Oracle: ADR constraints"]
+    P <-->|Consult / advice| S
+    B -->|Commission authorized work| M["Moltke"]
 ```
 
-## Modes: `plan` vs `build`
+[Plan](prompts/plan.md) is read-only except for authorized durable plan records. [Build](prompts/build.md) handles verified trivial work and authorized Git directly; it passes accepted choices to Moltke for commissioned execution. Agreement on a choice does not authorize execution.
 
-- **Plan mode (`prompts/plan.md`)**: Read-only on the working tree. Dispatches `copernicus`, `feynman`, and `oracle` directly (permitted strategic access) to produce a structured written plan (goal, evidence, options, stakes, success criteria, risks, open questions). Never dispatches execution-role agents (`moltke`, `hopper`, `linus`); informational Rust review is requested through build mode / `moltke`, which dispatches `linus`/`code-review`.
-- **Build mode (`prompts/build.md`)**: Completes bounded, low-risk, reversible work (and inspected, authorized Git operations) directly using skills. Delegates uncertain, coupled, or multi-step work — and plan-mode artefacts — to `moltke`, which drives execution end-to-end.
+## During a mission
+
+Once commissioned, Moltke alone tasks fleet roles. For a mission commissioned through Build:
+
+```mermaid
+flowchart TB
+    U["User"] <-->|Reserved decisions| B["Build"]
+    B <-->|Relay decisions and outcomes| M["Moltke"]
+    M -->|Intent and bounds, revised as needed| H["Hopper: adapt methods within bounds"]
+    H -->|Material Surprise / Opportunity| M
+    H -->|Review-ready increment| M
+    M -->|Relay verdict| H
+    M <-->|Request / verdict| L["Linus / code-review: blocking, diff-local pre-merge"]
+    M <-->|Dispatch / findings| A["Hamilton: whole-target assurance<br/>Every multi-stage mission and CI/deploy wait"]
+```
+
+Hopper pauses affected work on material feedback; Moltke resolves reserved decisions and revises the contract as needed before dependent work resumes. Assurance does not replace blocking pre-merge review. Moltke verifies independently and calls Gardener for closeout before reporting successful completion to the invoker.
 
 ## Coordination Primitives
 
-- **Beads (`bd`)**: Primary cross-agent memory layer. Contracts, evidence, review reports, and oracle summaries live in `bd` bead `description` fields; handoffs pass `artefact: bd-NNN`, never raw dumps or working-tree paths.
+- **Beads (`bd`)**: Contracts and durable cross-agent evidence live in bead `description` fields; handoffs point to the bead ID. Pre-mission advice defaults to inline.
 - **Frozen Handoff Line**: Every subagent reply ends with:
   ```text
   → to: <agent|user> | status: <ready|blocked|needs-reloop|complete> | next_input: <one-line> | artefact: <bd-NNN|->
   ```
-- **Back-Briefs**: Subordinates append a structured `↑ back-brief to moltke` block (`Surprise | Opportunity`) after the handoff line when an observation materially alters `commander_intent` or mission bounds.
+- **Back-Briefs**: During an active mission, subordinates append the structured block after the handoff only for a material `Surprise` or `Opportunity` affecting intent or bounds. See [shared doctrine](AGENTS.md#back-brief-protocol--fleet-opportunities).
 - **Skills (`skills/*/SKILL.md`)**: Own domain, toolchain, and workflow mechanics (`fleet-execution-methods`, `git-workflow-and-versioning`, `rust-design-evidence`, `module-depth`, `code-review`, `diagnosing-bugs`, `adr-fmt`, `comment-free`, `graphify`, `beads`, `wayfinder`, `spec-driven-development`, `repo-closeout`, `repo-eval`, `quality-sweep`, `sf-sdlc-check`, `rust-dep-intake`, `create-verification-skill`, `grill-me`, `show-me`, `obsidian-second-brain`, `agent-browser`).
 
 ## Runtime Notes (OpenCode)
