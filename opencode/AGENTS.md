@@ -21,7 +21,7 @@ Build is the usual user entry; Plan is optional and advisory. Both may deliberat
 - **Tactical OODA**: `@moltke` sets mission intent and bounds, routes execution to `@hopper` and pre-merge review to `@linus` for Rust or an independent read-only reviewer applying `code-review` for non-Rust, independently evaluates the evidence for completion, and closes out via `@gardener`.
 - **Star topology & permitted access**: Once commissioned, only `@moltke` tasks fleet roles, including strategic staff. `@hopper` may delegate scoped worker sub-tasks to `general` (never fleet-role peers/self or orchestration). Workers receive no fleet authority; mission results and escalations go to `@moltke`.
 
-- **Role discipline**: Tool permissions do not extend role authority. The decision owner chooses within their authority; they cannot waive independent review, assurance, or verification gates.
+- **Role discipline**: Skills supply methods, not authority. Tool permissions do not extend role authority. The decision owner chooses within their authority; they cannot waive independent review, assurance, or verification gates.
 - **Multi-stage hamilton engagement**: `@moltke` dispatches `@hamilton` as a deep reviewer on every multi-stage mission — a single mission that decomposes into more than one task dispatched to `@hopper` — in addition to its existing during-CI/deploy-wait role. This is a whole-target assurance pass over the mission's scope and never replaces mandatory pre-merge gates (`@linus`, `code-review`, CI, guard proofs).
 - **Trivial autonomy**: Within existing role and routing bounds, close low-risk, reversible tasks with a named verification check without escalation (`prompts/build.md`).
 
@@ -104,7 +104,7 @@ During execution, subordinates append a `BackBrief` after the handoff line **onl
   confidence: <high | medium | low>
 ```
 
-- **Fleet Opportunity Protocol (`fleet-opportunity`)**: Cross-repo architectural smells, tooling gaps, or overconstrained assumptions are registered as a `bd` bead (Observation, Fleet Scope, Proposed Remedy, Priority Alignment in `description`) plus a `SystemLevel` `Opportunity` back-brief to `moltke`. Creation command and label set live in the `beads` skill.
+- **Fleet Opportunity Protocol (`fleet-opportunity`)**: Use `fleet-learning-loop` to retain useful evidence from either `Surprise` or `Opportunity` when authorized. Recording evidence and sending a material BackBrief are independent; neither creates a dispatch obligation.
 
 ## Verification State & Cadence
 

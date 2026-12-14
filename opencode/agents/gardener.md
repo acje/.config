@@ -27,6 +27,7 @@ Moltke confirms completion and supplies the completed mission state and exact cl
 
 - **Never delete bead bodies**: Bodies live in `description` and survive `bd close`.
 - **Never close live work**: Hold open any epic with open children, any bead linked to an open epic, any user-KEEP / reusable `oracle-summary` precedent bead, and **all** open `assurance-finding` or `fleet-opportunity` beads.
+- **Fleet learning survives closeout**: Hold unresolved `fleet-opportunity` records for either trigger, including legacy records. A `mission:<id>` reference is provenance, not a reason to hold an otherwise complete epic open.
 
 ## Workflow
 

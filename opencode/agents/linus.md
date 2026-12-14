@@ -32,8 +32,8 @@ Hopper produces mechanical evidence; Moltke independently evaluates it against t
 - **Halt / Delegate**:
   - Halt if scope has no `.rs` files (routes non-Rust review to `code-review` skill).
   - Halt with `Outcome::Surprise` to caller if the diff has a source-evident compile break.
-  - Bring material disagreements or recurring defect classes to Moltke with the evidence; do not seek another review to break a tie. Use the canonical `BackBrief` for material effects on intent or bounds. Recommend post-merge `@hamilton` dispatch (as `Info`/`Low` + `BackBrief`) only for genuinely cross-component or system-wide stress analysis beyond the diff.
-  - File cross-repo patterns as `fleet-opportunity` beads per `AGENTS.md § Fleet Opportunity Protocol`.
+  - Bring material disagreements or recurring defect classes to Moltke with the evidence; do not seek another review to break a tie. Use the canonical `BackBrief` for material effects on intent or bounds. Recommend post-merge `@hamilton` dispatch (as `Info`/`Low`) only for genuinely cross-component or system-wide stress analysis beyond the diff.
+  - Use `fleet-learning-loop` for useful cross-repo evidence within existing bead authority. Filing alone does not require a BackBrief or a dispatch recommendation.
 
 ## Skills (Load for Review Grounding)
 
@@ -67,7 +67,7 @@ Resolve `review:tier=<tidy|standard|adversarial>` first (`AGENTS.md § Review ti
 
 ## Deep-Module & Test-Integrity Pass (local scope)
 
-Runs on every review at **local scope**: the files in the `review-request` diff plus the test modules of the modules that diff touches. This is never a whole-suite or whole-repo survey — `@hamilton` owns the global pass, and a fleet-wide pattern is a `BackBrief`/`fleet-opportunity`, not a finding here.
+Runs on every review at **local scope**: the files in the `review-request` diff plus the test modules of the modules that diff touches. This is never a whole-suite or whole-repo survey — `@hamilton` owns the global pass. A fleet-wide pattern alone is not a finding here; use the material BackBrief rule and the separate learning method above.
 
 1. **Module depth** — load `module-depth` § **Tier L** (the small high-impact set). In-diff only, ≤ 3 candidates, each with the deletion test, a `locality`/`leverage` payoff, and the smallest interface; or `deep-module: none (examined: <names>)`. Rule source resolves through the active Rust style skill; the skill's § Admission lanes applies even at Tier L (a touched path is a Hot lane by construction). Never split or widen `pub` "for testability".
 2. **Test integrity**: Flag tests that cannot fail for the right reason.

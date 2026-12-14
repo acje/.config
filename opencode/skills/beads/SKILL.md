@@ -81,16 +81,10 @@ Use agent-local planning tools only for the current turn's execution checklist. 
 
 ## Fleet Coordination Mechanics
 
-- **Fleet Opportunity Protocol (`fleet-opportunity`)**: cross-repo architectural smells, tooling gaps, and overconstrained assumptions:
-  ```bash
-  bd create "fleet: [<domain>] <summary>" --type task \
-    --labels "fleet-opportunity,opportunity:fleet,mission:${mission_id}"
-  ```
-  `description` carries Observation, Fleet Scope, Proposed Remedy, Priority Alignment. Pair every bead with a `SystemLevel` `Opportunity` back-brief to `moltke`. Doctrine owner: `AGENTS.md § Back-Brief Protocol & Fleet Opportunities`.
+- **Fleet learning (`fleet-opportunity`)**: Use `fleet-learning-loop` for registration, deduplication and read-only retro. The material BackBrief rule belongs to `AGENTS.md § Back-Brief Protocol & Fleet Opportunities`.
 
 - **Database discovery (`bd where`)**:
-  - If `bd where` fails inside a git repo (`git rev-parse --show-toplevel` succeeds), run `bd init` at the repo root.
-  - If outside a git repo (including `$HOME`), **never run `bd init`** — report and halt.
+  - If discovery fails or cannot confirm the intended workspace, report `Unknown` and stop. Never run `bd init` as fallback; initialization requires separate authority in a Git repository.
   - Pin workspace discovery with `bd -C <repo-root>` when targeting a specific repo (`bd --db` fails open on missing stores).
 - **Description updates (`--stdin` replaces)**:
   - **Fresh bead**: `printf '%s' "$BODY" | bd update <id> --stdin`

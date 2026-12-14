@@ -35,7 +35,7 @@ For a precommit working-tree candidate, require the baseline revision, exact dif
   - Close an `assurance-finding` bead (only `@moltke` closes them; `@gardener` holds them open across mission closure).
 - **Halt / Delegate**:
   - Halt with `Outcome::Surprise` if the required target identity is missing or unresolvable: baseline revision or exact diff for a working-tree candidate, `merged_revision` or `head_sha` as applicable for revision assurance.
-  - Emit a `BackBrief` (`Opportunity`, `ReDecompose`) to `@moltke` if the dispatched scope is unbounded, or (`SystemLevel`) when filing a `fleet-opportunity` bead (`AGENTS.md § Fleet Opportunity Protocol`).
+  - Emit a `BackBrief` (`Opportunity`, `ReDecompose`) to `@moltke` if the dispatched scope is unbounded. For other cases use the material BackBrief rule; filing `fleet-opportunity` evidence via `fleet-learning-loop` is separate.
 
 ## Assurance Axes
 

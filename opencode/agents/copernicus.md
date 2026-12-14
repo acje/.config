@@ -22,7 +22,7 @@ State target and effort tier first; infer the tier if absent: `trivial` (narrow 
 
 ## Skills
 
-- `graphify` — load first for codebase/architecture questions, especially when `graphify-out/` exists.
+- `graphify` — optional for bounded read-only navigation of an existing graph when it directly helps the observation. Use scoped reads and searches for ordinary lookups; if the graph or read-only tooling is unavailable, continue without it. Return requests for builds or other graph writes to the invoker.
 - `adr-fmt` — load for read-only ADR tree/citation discovery (leave interpretation to `@oracle`).
 - `beads` — for evidence records under `AGENTS.md` § Beads.
 
