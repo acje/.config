@@ -20,10 +20,13 @@ source-reference corrections do not change the CLI or Tokio rules.
 <!-- BEGIN INLINE: rust-style.md -->
 # Rust Style — Common House Rules (SSOT)
 
-Source of truth for the shared CLI and Tokio Rust house rules. Adopted by
-`rust-cli-style` (attended-app) and `rust-tokio-style` (service-unattended).
-The profiles hold what they distinguish; this file holds what they share. Target
-classes are unchanged: the
+Single source of truth for the fleet's shared Rust house rules. Adopted by
+`rust-cli-style` (attended-app) and `rust-tokio-style` (service-unattended). The
+[`rust-alox-style`](rust-alox-style.md) lens records the enum/type-state subset
+this file shares with
+[standalone AloxStyle](https://github.com/acje/aloxstyle/blob/main/aloxstyle.md),
+which remains canonical for the full Alox profile. The profiles hold what they
+distinguish; this file holds what they share. Target classes are unchanged: the
 two checker classes (`attended-app`, `service-unattended`) and the three
 documentation profiles remain separate.
 
@@ -41,6 +44,7 @@ blindly restore drift — recovery claims require a backing citation above. The
 Ousterhout section is a separate, user-authorized addition, not recovered text.
 
 ## Rust comments (house)
+
 No plain comments in `*.rs`: no `//`, no `/* … */`, and no exceptions (`SAFETY`,
 `TODO`, `#[allow]` justification, commented-out code). Doc comments (`///`,
 `//!`) exist only where documentation is part of the code contract: `pub` API
@@ -50,6 +54,7 @@ comment is not a rationale host; durable rationale lives in ADRs, commit
 messages, or beads. Code that needs a why-comment is wrong: restructure.
 
 ## Control flow (house)
+
 One decision must not be split between leading `if … { return … }` guards and a
 `match` deciding the rest. Fix the type first (make illegal states
 unrepresentable — sentinel `""`/`0`/magic default) so the guards have nothing
@@ -59,6 +64,7 @@ short-circuits, and guards establishing scrutinee validity are exempt. No
 clippy lint or CI gate; review surfaces it as `guard-then-match-split`.
 
 ## Construction-path inventory
+
 For each changed invariant-bearing type, name the invariant and caller boundary
 (including module visibility) and distinguish untrusted DTOs from validated
 values; inventory every construction route, recording valid and invalid
@@ -76,14 +82,22 @@ restrictions: independent booleans stay booleans, genuine optionality stays
 `Option`, and a boundary returning `None`/`Err` is valid.
 
 ## Closed error enums
-Public error enums MUST NOT carry `#[non_exhaustive]` (C4.5/C4.6): variant sets
-are complete within a major semver line, so unhandled states are unrepresentable
-at compile time. The canonical checker is `non-exhaustive-check` from the
-`tripwires` repo (derived-`Error` syntax); enforcement/integration is
-repository-owned: sf-sdlc uses its own conservative lexical gate, not that
-binary ([`../AGENTS.md`](../AGENTS.md) § Closed Error Enum Policy).
+
+Public error and state enums MUST NOT carry `#[non_exhaustive]` (C4.5/C4.6):
+variant sets are complete within a major semver line, so unhandled states are
+unrepresentable at compile time. Matching discipline is profile-scoped; the
+attended profile forbids `_` catch-alls on closed error/state enums where a new
+variant needs an explicit handling decision — see `rust-cli-style.md` § Closed
+errors & exit taxonomy. Enforcement is repository-owned and layered: the
+compiler, the `[lints.clippy]` roster (`clippy::wildcard_enum_match_arm`,
+`clippy::match_wild_err_arm`) under `-D warnings`, the lexical
+`#[non_exhaustive]` guard in `scripts/verify.sh` (defense-in-depth; no clippy
+lint forbids the attribute itself), and the `[[inventory.evals]]`
+`exhaustive-enum-usage` registry entry ([`../AGENTS.md`](../AGENTS.md) § Closed
+Error Enum Policy).
 
 ## TigerStyle / TigerBeetle provenance
+
 Selective adaptation, never a blanket import. Sources: TigerStyle (2024)
 `https://tigerstyle.dev/` and TigerBeetle "A database without dynamic memory"
 (2022-10-12) `https://tigerbeetle.com/blog/2022-10-12-a-database-without-dynamic-memory/`,
@@ -102,12 +116,13 @@ Selection.
 
 Selective Rust adaptation of John Ousterhout's principles from the
 user-supplied structural refactoring checklist (2026-11-02), not verbatim
-quotations or a wholesale adoption of his coding style. Applies to CLI and Tokio;
-each profile gives concrete applications. Existing comment rules,
+quotations or a wholesale adoption of his coding style. Applies to all three
+profiles; each profile gives concrete applications. Existing comment rules,
 error distinctions, resource contracts, and repository-specific constraints
 remain in force. This guidance adds no checker class, lint, or mandatory gate.
 
 ### Module boundaries: deep modules, not layers for their own sake
+
 - Pull complexity downward: let a module handle specialized logic, internal
   configuration choices, and bookkeeping behind a small, useful interface.
   A deep module provides substantial capability with little caller knowledge;
@@ -122,6 +137,7 @@ remain in force. This guidance adds no checker class, lint, or mandatory gate.
   or a genuine abstraction, even when their implementation is small.
 
 ### Information hiding: one owner for each design decision
+
 - Consolidate shared knowledge of a format, representation, or configuration
   rule in the module/type that owns it. Parse and validate at its boundary;
   dependent modules consume meaningful operations or validated values instead
@@ -131,6 +147,7 @@ remain in force. This guidance adds no checker class, lint, or mandatory gate.
   catch-all module or conceal information callers need for correctness.
 
 ### Interfaces and errors: fewer concepts, honest semantics
+
 - Define avoidable errors out of existence through simpler semantics: an empty
   collection for a valid no-results query, or an already-completed operation
   treated as success when the contract is genuinely idempotent. Validate once
@@ -148,6 +165,7 @@ remain in force. This guidance adds no checker class, lint, or mandatory gate.
   dependencies, or fabricated relationships between independent values.
 
 ### Before and during structural refactoring
+
 - Establish passing automated tests for the affected observable behavior before
   restructuring; add missing characterization/regression coverage first. Prefer
   contract-level assertions that survive changes to private structure, with
@@ -164,7 +182,8 @@ remain in force. This guidance adds no checker class, lint, or mandatory gate.
   a bead rather than silently growing the task.
 
 Profile applications: [attended CLI](rust-cli-style.md#ousterhout--cli-application),
-[Tokio](rust-tokio-style.md#ousterhout--tokio-application). Alox uses
+[Tokio](rust-tokio-style.md#ousterhout--tokio-application),
+[Alox lens](rust-alox-style.md),
 [standalone AloxStyle](https://github.com/acje/aloxstyle/blob/main/aloxstyle.md#design-deep-modules).
 <!-- END INLINE: rust-style.md -->
 
@@ -182,7 +201,18 @@ sections are mandatory where the signature warrants. Rustdoc budget gate:
 `AGENTS.md` Rustdoc Budget Gate). No plain comments (see `rust-style.md`).
 
 ## Closed errors & exit taxonomy
-- Closed error enums, no `#[non_exhaustive]` (C4.5/C4.6).
+- Closed error and state (domain) enums, no `#[non_exhaustive]` (C4.5/C4.6).
+- Prefer explicit variant arms. Do not use `_` catch-alls on closed error or
+  state enums where the compiler can prove exhaustiveness and a new variant
+  would require an explicit handling decision.
+- Wildcards remain idiomatic, and are not violations, for: external
+  `#[non_exhaustive]` enums; non-enum scrutinees (chars, integers, `Option`
+  guard arms, tuples of open scalars); and deliberate fail-closed defaults
+  documented in place.
+- Enforcement: `clippy::wildcard_enum_match_arm` + `clippy::match_wild_err_arm`
+  under `-D warnings`. The lexical `#[non_exhaustive]` gate in
+  `scripts/verify.sh` covers the attribute side only (no clippy lint forbids the
+  attribute).
 - Fixed tri-state exit codes: `0` clean pass; `1` domain defect/violation;
   `2` unknown / environmental / missing permission / indeterminate.
 - Stream separation: structured machine-readable findings (TSV, JSON Lines) to
