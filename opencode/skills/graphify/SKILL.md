@@ -1,6 +1,6 @@
 ---
 name: graphify
-description: "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question should be treated as a graphify query first. Turns any input (code, docs, papers, images, videos) into a persistent knowledge graph with god nodes, community detection, and query/path/explain tools."
+description: "Use for explicitly requested Graphify actions, or optional bounded read-only navigation of an existing graph when directly useful. Ordinary code and architecture lookups default to scoped reads and searches."
 ---
 
 # /graphify
@@ -50,13 +50,13 @@ Drop any folder of code, docs, papers, images, or video into graphify and get a 
 
 If the user invoked `/graphify --help` or `/graphify -h` (with no other arguments), print the contents of the `## Usage` section above verbatim and stop. Do not run any commands, do not detect files, do not default the path to `.`. Just print the Usage block and return.
 
-**Fast path — existing graph:** Before doing anything else, check whether `graphify-out/graph.json` exists. The expected location is `graphify-out/graph.json` relative to the **current working directory** (i.e. the project root where you are running commands). If it exists AND the user's request is a natural-language question about the codebase (e.g. "How does X work?", "What calls Y?", "Trace the data flow through Z") and NOT an explicit rebuild command (`--update`, `--cluster-only`, or a bare path/URL that implies fresh extraction): **skip Steps 1–5 entirely and jump straight to `## For /graphify query`.** Run `graphify query "<question>"` immediately. Do not run detect. Do not check corpus size. Do not ask the user to narrow. The graph is already built — use it.
+**Ordinary lookup:** Start with scoped file reads and searches, not Graphify. The presence of `graphify-out/` does not trigger a traversal. If an existing `graphify-out/graph.json` in the intended project directly helps, optionally use the bounded read-only route below. If it cannot be used, continue the ordinary lookup without it.
 
-If no path was given, use `.` (current directory). Do not ask the user for a path.
+**Explicit Graphify requests:** `query`, `path`, and `explain` use the read-only route and never fall through to a build. Use the dedicated flows below for explicit `--update`, `--cluster-only`, `add`, and `--watch`. Only an explicit full-build request (including bare `/graphify` or `/graphify <path-or-url>`) reaches Steps 0–9, within existing role and scope authority.
 
-If the path argument starts with `https://github.com/` or `http://github.com/`, treat it as a GitHub URL - run Step 0 before anything else, then continue with the resolved local path.
+For a full build, use `.` if no path was given. For a GitHub URL, start at Step 0 and continue with the resolved local path.
 
-Follow these steps in order. Do not skip steps.
+Follow the full-build steps in order only on that route.
 
 ### Step 0 - GitHub repos and multi-path merge (only if a URL or several paths)
 
@@ -108,7 +108,7 @@ GRAPHIFY_ROOT_EOF
 
 If the import succeeds, print nothing and move straight to Step 2.
 
-**In every subsequent bash block, replace `python3` with `$(cat graphify-out/.graphify_python)` to use the correct interpreter.**
+**For the remaining full-build steps, use the interpreter recorded in `graphify-out/.graphify_python`.**
 
 ### Step 2 - Detect files
 
@@ -730,20 +730,24 @@ The graph is the map. Your job after the pipeline is to be the guide.
 
 ## Interpreter guard for subcommands
 
-Before running any subcommand below (`--update`, `--cluster-only`, `query`, `path`, `explain`, `add`), check that `.graphify_python` exists. If it's missing (e.g. user deleted `graphify-out/`), re-resolve the interpreter first:
+Only for an explicitly authorized `--update`, `--cluster-only` or `add`, set `SUBCOMMAND` to that exact token and use this fallback if the marker is missing. `query`, `path`, and `explain` do not need or create an interpreter marker.
 
 ```bash
-if [ ! -f graphify-out/.graphify_python ]; then
-    GRAPHIFY_BIN=$(which graphify 2>/dev/null)
-    if [ -n "$GRAPHIFY_BIN" ]; then
-        PYTHON=$(head -1 "$GRAPHIFY_BIN" | tr -d '#!')
-        case "$PYTHON" in *[!a-zA-Z0-9/_.@-]*) PYTHON="python3" ;; esac
-    else
-        PYTHON="python3"
-    fi
-    mkdir -p graphify-out
-    "$PYTHON" -c "import sys; open('graphify-out/.graphify_python', 'w', encoding='utf-8').write(sys.executable)"
-fi
+case "${SUBCOMMAND:-}" in
+    --update|--cluster-only|add)
+        if [ ! -f graphify-out/.graphify_python ]; then
+            GRAPHIFY_BIN=$(which graphify 2>/dev/null)
+            if [ -n "$GRAPHIFY_BIN" ]; then
+                PYTHON=$(head -1 "$GRAPHIFY_BIN" | tr -d '#!')
+                case "$PYTHON" in *[!a-zA-Z0-9/_.@-]*) PYTHON="python3" ;; esac
+            else
+                PYTHON="python3"
+            fi
+            mkdir -p graphify-out
+            "$PYTHON" -c "import sys; open('graphify-out/.graphify_python', 'w', encoding='utf-8').write(sys.executable)"
+        fi
+        ;;
+esac
 ```
 
 ## For --update and --cluster-only
@@ -752,15 +756,13 @@ Both are non-default subcommands. `--update` re-extracts only new or changed fil
 
 ---
 
-## For /graphify query
+## Read-only route for query, path, and explain
 
-When `graphify-out/graph.json` already exists and the user asks a question about the corpus, answer from the graph rather than rebuilding it:
+Use only a readable existing `graphify-out/graph.json` in the intended project and already available tools that can run read-only. For example, use a trusted installed `python3 -B` to read JSON and keep vocabulary selection and traversal in memory. Use an installed Graphify subcommand only if known to be read-only for that invocation. Bound the traversal and output; cite the recorded `source_location` for graph evidence.
 
-```bash
-graphify query "<question>"
-```
+Do not install or upgrade tools, use `uv tool run`, detect or scan the corpus, build or update the graph, create directories or interpreter markers, write vocabulary or other metadata, run `reflect`, or call `save-result`. If the graph or suitable tooling is missing or unusable, continue with ordinary scoped reads/search, or report unavailable for an explicitly graph-only request. Do not build as a fallback.
 
-Before traversal, expand the question against the graph's own vocabulary so a wording mismatch does not collapse the answer to noise. If the `graphify query` CLI is unavailable, fall back to an inline NetworkX traversal of `graphify-out/graph.json`. Answer using only what the graph output contains, and quote `source_location` when citing a specific fact. For that vocab-expansion step, the BFS/DFS traversal modes, the `--budget` cap, the NetworkX fallback, `save-result` feedback, and the `/graphify path` and `/graphify explain` flows, see `references/query.md`.
+`references/query.md` is background for vocabulary matching, traversal and budgets only on this route. Do not execute its runbook as written: it assumes an interpreter marker and includes writes and feedback steps.
 
 ---
 
