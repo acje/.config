@@ -135,22 +135,18 @@ claim. Process a legacy stack in dependency order; re-read/re-verify affected
 PRs after any base/head change. Do not silently retarget or rebase the stack as
 a closeout shortcut.
 
-**Run Hamilton while waiting for GitHub Actions.** While waiting for GitHub
-Actions CI or post-merge deployment workflows, dispatch `@hamilton` — the
-primary/default assurance target is an **accepted linear revision on `main`**
-(`merged_revision: <sha>`, `integration_branch: main`); a pre-existing
-external PR is only a secondary source for read-only inspection:
+**Route assurance through Moltke.** Only `@moltke` dispatches `@hamilton`, in
+the outer mission/package loop after work that materially affects architecture.
+A single task can qualify; task count or waiting for CI/deploy alone never
+triggers dispatch. Closeout does not confer dispatch authority.
 
-```
-Task(hamilton, next_input:
-  "Assurance review. merged_revision: <sha>. integration_branch: main.
-   scope: <bounded path list>.
-   focus: <architectural alignment, ADR compliance, resource contracts>.
-   mission: <mission id or none>.")
-```
-
-Hamilton's report bead and any actionable `assurance-finding` beads must be
-triaged before final closeout.
+For commissioned assurance, the primary target is an **accepted linear
+revision on `main`** (`merged_revision: <sha>`, `integration_branch: main`);
+a pre-existing external PR (`pr_number` and `head_sha`) is only a secondary
+source for read-only inspection. Give Moltke the exact target identity and
+integration branch, bounded scope, focus, and mission ID (or `none`). If
+commissioned, Moltke triages Hamilton's report bead and any actionable
+`assurance-finding` beads before final closeout.
 
 ## Synchronize main without discarding work
 
@@ -279,8 +275,8 @@ clean/rebuild.
 
 Report repository/remote/main and scope; verification commands and exits;
 bead completion/evidence and persistence limitations; each PR's actual state,
-`mergedAt` and merge SHA; Hamilton assurance verdict and report/finding beads;
-main/upstream, compared SHAs, `0 0` divergence and
+`mergedAt` and merge SHA; if Hamilton was commissioned, the assurance verdict
+and report/finding beads; main/upstream, compared SHAs, `0 0` divergence and
 empty status; preserved unrelated state; UTC observation time and polling
 deadline. Final success requires all genuinely completed scoped task beads
 actually closed, verified responsible-owner epic GC and scoped epic closure

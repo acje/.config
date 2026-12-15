@@ -1,52 +1,71 @@
 # OODA Loop Agents for OpenCode
 
-Eight subagents orchestrated across two OODA loops (`Strategic` and `Tactical`), plus two primary prompt modes (`build` and `plan`). Agents focus on role, coordination, delegation boundaries, and skill loading; coding/toolchain mechanics live in skills.
+Two primary modes ([Build](prompts/build.md) and [Plan](prompts/plan.md)) and eight fleet subagents follow the [shared OODA doctrine](AGENTS.md). OpenCode's built-in `general` and `explore` are not fleet roles. See [configuration](opencode.json) for current model bindings, including the built-in overrides.
 
 ## Agent Roster
 
 | Role | Agent | Responsibility |
 |---|---|---|
-| Observe | `copernicus` | Pure sensor. Gathers cited facts (`path:line`, command exits, web/spec docs); registers large evidence in `bd` beads. No hypotheses, no edits. |
-| Orient | `feynman` | Ranks falsifiable hypotheses or tests supplied strategies. Stress-tests the leader and asks the invoker for decisive missing inputs. |
-| Specialist | `oracle` | Surfaces binding ADR constraints, tensions, and gaps via `adr-fmt` or markdown fallback. Informs, never decides. |
-| Decide | `moltke` | Standing mission commander (Auftragstaktik). Sets `commander_intent`, authors TOML mission contracts/packages with pre-mortem and abort criteria, commands `hopper`/`linus`/`hamilton`, verifies results, and invokes `gardener`. |
-| Act | `hopper` | Executes mission contracts via TDD (`red → green → refactor`), Tidy First commit separation, and tier-scoped verification (`inner`/`mid`/`boundary`). Returns `review-ready` beads and outcomes to `moltke`; may delegate scoped worker sub-tasks to the general-purpose `general` subagent (non-fleet, no authority). |
-| Review | `linus` | Pre-merge Rust-specialist code reviewer (source-level, diff-local). Reviews idioms, type safety, `unsafe` soundness, resource contracts, module depth (Ousterhout), and test integrity. Read-only on source; writes verdicts to `bd` beads. |
-| Assurance | `hamilton` | Whole-target assurance on every multi-stage mission and during CI/deploy waits. Read-only; files `assurance-finding` beads for `moltke`. |
-| Closeout | `gardener` | Closes completed `bd` mission epics and spent scaffolding, holds live findings, and runs guarded Cargo artifact cleanup. |
+| Observe | [Copernicus](agents/copernicus.md) | Gathers cited facts and evidence gaps without hypothesizing. |
+| Orient | [Feynman](agents/feynman.md) | Ranks falsifiable hypotheses or stress-tests proposed strategies. |
+| Specialist | [Oracle](agents/oracle.md) | Identifies binding architectural decisions, tensions, and gaps; does not decide. |
+| Decide | [Moltke](agents/moltke.md) | Sets mission intent and bounds, writes the contract, and commands execution. |
+| Act | [Hopper](agents/hopper.md) | Implements the contract, runs verification, and reports to Moltke. |
+| Review | [Linus](agents/linus.md) | Gives a blocking, diff-local Rust pre-merge verdict; read-only on source. |
+| Assurance | [Hamilton](agents/hamilton.md) | Reviews architecture and resource risks across the whole target. |
+| Closeout | [Gardener](agents/gardener.md) | Closes completed epics and spent scaffolding, preserves live findings, and runs guarded Cargo cleanup. |
 
-## Before a mission
+## Strategic loop: decide and reconsider
 
-Both primary modes can consult staff directly when advice could change a choice. Staff reply to the invoker, not one another.
+Build is the usual user entry. Plan is optional and advisory: read-only except for authorized durable plan records. Before a mission, either can consult Copernicus, Feynman, or Oracle when their advice could change a choice. Staff return evidence or advice only to the invoker, who decides whether to reconsider.
+
+Build handles permitted, verified trivial work and authorized Git directly. For commissioned execution, Build passes the accepted choice and its authorization to Moltke. Agreement on a choice is not permission to act. Once commissioned, Moltke alone tasks fleet roles and can consult the same strategic staff as needed. Build remains the user contact, relaying reserved decisions and outcomes. Commissioning does not change permissions or gates.
+
+```mermaid
+flowchart LR
+    B["Build"] -->|Commission| M["Moltke<br/>Decide or revise"]
+    M <-->|Questions / advice| S["Strategic staff<br/>Observe and orient"]
+    M -->|Contract| T["Tactical loop<br/>Write and review"]
+    M -.->|If material| A["Hamilton<br/>Architecture review"]
+    M -->|Verified| G["Gardener<br/>Closeout"]
+    T -->|Evidence or surprise| M
+    A -.->|Findings| M
+
+    classDef lead fill:#DBEAFE,stroke:#3B82F6,color:#172554,stroke-width:2px;
+    classDef advice fill:#F5F3FF,stroke:#8B5CF6,color:#2E1065;
+    classDef work fill:#CCFBF1,stroke:#0F766E,color:#042F2E;
+    class B,M lead;
+    class S,A advice;
+    class T,G work;
+```
+
+Approved increments return to Moltke with verification evidence. A material Surprise or Opportunity returns to Moltke to reconsider the affected decision; Hopper pauses affected work.
+
+- **Assurance:** Only Moltke calls Hamilton, in the outer mission/package loop after material architectural work. A single task can qualify; task count or a CI/deploy wait alone never triggers dispatch. Moltke assigns the exact candidate and bounded scope and triages findings. Assurance does not replace pre-merge review.
+- **Closeout:** Moltke independently checks Hopper's evidence against the exact candidate and contract, then calls Gardener before reporting the outcome through Build.
+
+## Tactical loop: write, verify, review
+
+The diagram shows the Rust path. Non-Rust review uses the same handoffs through Moltke.
 
 ```mermaid
 flowchart TB
-    U["User"] --> B["Build: usual entry"]
-    U --> P["Plan: optional advice"]
-    B <-->|Consult / advice| S["Copernicus: evidence<br/>Feynman: orientation<br/>Oracle: ADR constraints"]
-    P <-->|Consult / advice| S
-    B -->|Commission authorized work| M["Moltke"]
+    H["Hopper · write + verify"] -->|Review-ready + evidence| D["Moltke · dispatch review"]
+    D --> L["Linus · review Rust"]
+    L -->|Verdict| V{"Moltke<br/>Relay verdict"}
+    V -->|Needs work| H
+    V -->|Approved| O["Hopper · report to Moltke"]
+
+    classDef lead fill:#DBEAFE,stroke:#3B82F6,color:#172554,stroke-width:2px;
+    classDef work fill:#CCFBF1,stroke:#0F766E,color:#042F2E;
+    classDef check fill:#FEF3C7,stroke:#A16207,color:#451A03;
+    class D,V lead;
+    class H,O work;
+    class L check;
 ```
 
-[Plan](prompts/plan.md) is read-only except for authorized durable plan records. [Build](prompts/build.md) handles verified trivial work and authorized Git directly; it passes accepted choices to Moltke for commissioned execution. Agreement on a choice does not authorize execution.
-
-## During a mission
-
-Once commissioned, Moltke alone tasks fleet roles. For a mission commissioned through Build:
-
-```mermaid
-flowchart TB
-    U["User"] <-->|Reserved decisions| B["Build"]
-    B <-->|Relay decisions and outcomes| M["Moltke"]
-    M -->|Intent and bounds, revised as needed| H["Hopper: adapt methods within bounds"]
-    H -->|Material Surprise / Opportunity| M
-    H -->|Review-ready increment| M
-    M -->|Relay verdict| H
-    M <-->|Request / verdict| L["Linus / code-review: blocking, diff-local pre-merge"]
-    M <-->|Dispatch / findings| A["Hamilton: whole-target assurance<br/>Every multi-stage mission and CI/deploy wait"]
-```
-
-Hopper pauses affected work on material feedback; Moltke resolves reserved decisions and revises the contract as needed before dependent work resumes. Assurance does not replace blocking pre-merge review. Moltke verifies independently and calls Gardener for closeout before reporting successful completion to the invoker.
+- **Execution:** Hopper alone runs the mission's mechanical checks, returns evidence and review-ready increments to Moltke, and pauses affected work on material feedback. Hopper may delegate scoped non-gate tasks to `general`; the worker reports to Hopper and cannot review the candidate or exercise fleet authority.
+- **Blocking review:** Moltke routes Rust to Linus. For non-Rust, a fresh `general` session or another authorized reviewer independently applies [`code-review`](skills/code-review/SKILL.md), read-only and within existing permissions. Neither the implementer nor a worker on the candidate can review it. Moltke relays the verdict to Hopper.
 
 ## Coordination Primitives
 
@@ -56,7 +75,7 @@ Hopper pauses affected work on material feedback; Moltke resolves reserved decis
   → to: <agent|user> | status: <ready|blocked|needs-reloop|complete> | next_input: <one-line> | artefact: <bd-NNN|->
   ```
 - **Back-Briefs**: During an active mission, subordinates append the structured block after the handoff only for a material `Surprise` or `Opportunity` affecting intent or bounds. See [shared doctrine](AGENTS.md#back-brief-protocol--fleet-opportunities).
-- **Skills (`skills/*/SKILL.md`)**: Own domain, toolchain, and workflow mechanics (`fleet-execution-methods`, `git-workflow-and-versioning`, `rust-design-evidence`, `module-depth`, `code-review`, `diagnosing-bugs`, `adr-fmt`, `comment-free`, `graphify`, `beads`, `wayfinder`, `spec-driven-development`, `repo-closeout`, `repo-eval`, `quality-sweep`, `sf-sdlc-check`, `rust-dep-intake`, `create-verification-skill`, `grill-me`, `show-me`, `obsidian-second-brain`, `agent-browser`).
+- **Skills and commands**: [Skills](skills/) own domain, toolchain, and workflow mechanics. [Commands](commands/) define custom slash commands.
 
 ## Runtime Notes (OpenCode)
 
@@ -78,6 +97,6 @@ Relocated out of `AGENTS.md`: product behaviour, not fleet doctrine. Check here 
 ├── prompts/             # Mode prompts (build.md, plan.md)
 ├── agents/              # Subagent definitions (8 agents)
 ├── skills/              # Reusable toolchain & workflow skills
-├── commands/            # Custom slash commands (/prime, /validate, /create-prd, /create-rules)
+├── commands/            # Custom slash commands
 └── maintenance/         # Offline opencode.db VACUUM script & launchd plist
 ```

@@ -10,7 +10,7 @@ Specialized subagents available via the `Task` tool implement Boyd's OODA loop p
 | `moltke` | Decide | TOML mission contract / package + pre-mortem | `hopper`, `feynman`, `oracle`, `linus`, `hamilton`, `gardener` | mission epic + `mission:<id>` |
 | `hopper` | Act | Verified increments (`red → green → refactor`) | caller (`moltke`: `review-ready` or outcome) | `review-request` |
 | `linus` | Review | `APPROVE` / `NEEDS WORK` on Rust diffs (**pre-merge, blocking**) | caller (`moltke`; relayed to `hopper`) | `review:approved` / `review:needs-work` / `review-report` |
-| `hamilton` | Assurance | Architectural & resource assurance — **deep reviewer on every multi-stage mission** (a single `@moltke` mission that decomposes into > 1 `@hopper` task) **and during CI/deploy wait** | `moltke` (triage) | `assurance-report` / `assurance-finding` |
+| `hamilton` | Assurance | Whole-target architectural & resource assurance on material architectural work, commissioned only by `@moltke` in the outer mission/package loop | `moltke` (triage) | `assurance-report` / `assurance-finding` |
 | `gardener` | Closeout | Closes completed epics & spent scaffolding; guarded Cargo GC | `moltke` → `user` | none |
 
 ## The Two OODA Loops & Directed Opportunism
@@ -22,7 +22,7 @@ Build is the usual user entry; Plan is optional and advisory. Both may deliberat
 - **Star topology & permitted access**: Once commissioned, only `@moltke` tasks fleet roles, including strategic staff. `@hopper` may delegate scoped worker sub-tasks to `general` (never fleet-role peers/self or orchestration). Workers receive no fleet authority; mission results and escalations go to `@moltke`.
 
 - **Role discipline**: Skills supply methods, not authority. Tool permissions do not extend role authority. The decision owner chooses within their authority; they cannot waive independent review, assurance, or verification gates.
-- **Multi-stage hamilton engagement**: `@moltke` dispatches `@hamilton` as a deep reviewer on every multi-stage mission — a single mission that decomposes into more than one task dispatched to `@hopper` — in addition to its existing during-CI/deploy-wait role. This is a whole-target assurance pass over the mission's scope and never replaces mandatory pre-merge gates (`@linus`, `code-review`, CI, guard proofs).
+- **Outer-loop architectural assurance**: Only `@moltke` dispatches `@hamilton`, in the outer mission/package loop after work that materially affects architecture. A single task can qualify; task count or a CI/deploy wait alone never triggers dispatch. This is a whole-target assurance pass over the assigned scope, not an increment review or a replacement for mandatory pre-merge gates (`@linus`, `code-review`, CI, guard proofs).
 - **Trivial autonomy**: Within existing role and routing bounds, close low-risk, reversible tasks with a named verification check without escalation (`prompts/build.md`).
 
 ## Decision Brief
