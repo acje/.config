@@ -137,7 +137,7 @@
   "agents": {
     "build": {
       "system": "{file:./prompts/build.md}",
-      "model": "github-copilot/gpt-6.2-sol#medium"
+      "model": "github-copilot/claude-opus-5.5#medium"
     },
     "plan": {
       "system": "{file:./prompts/plan.md}",
